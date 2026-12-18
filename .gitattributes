@@ -1,0 +1,2 @@
+# Keep the submitted SQL byte-for-byte identical on Windows and Linux.
+database/schema.sql -text

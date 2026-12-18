@@ -1,0 +1,46 @@
+/* Shared account and operator forms */
+.site-header nav form { display: flex; padding: 0; }
+.site-header nav form button { border: 0; color: white; background: transparent; padding: 0 18px; }
+body:has(.workspace), body:has(.account-page) { background: #f3f6f9; }
+.workspace, .account-page { width: min(100% - 36px, 960px); margin: 32px auto; }
+.account-page { max-width: 430px; margin-top: clamp(30px, 9vh, 100px); }
+.panel { background: white; border: 1px solid #d4dee7; border-radius: 4px; box-shadow: 0 2px 5px #193c5d0b; padding: 26px; }
+.workspace .panel { margin-top: 20px; }
+.panel h1 { font-size: 24px; }
+.panel p, .muted, .panel small { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.panel a:not(.primary), .workspace > a { color: var(--blue); }
+.stack { display: grid; gap: 16px; margin-top: 22px; }
+.stack small { margin-top: -12px; font-size: 13px; }
+.panel label { display: block; font-size: 14px; font-weight: bold; }
+.panel input:not([type=hidden]), .panel select, .panel textarea {
+    width: 100%; padding: 10px; margin-top: 5px; min-height: 42px;
+    font: 16px Arial, sans-serif; background: white; color: var(--ink); border: 1px solid #afbfce; border-radius: 3px;
+}
+.panel input:focus, .panel select:focus, .panel textarea:focus { outline: 2px solid var(--blue); outline-offset: 0; }
+.primary, .secondary {
+    display: inline-block; text-decoration: none; background: var(--blue); color: white;
+    border: 1px solid var(--blue); border-radius: 3px; padding: 10px 18px; text-align: center;
+    font: bold 15px/1.4 Arial, sans-serif;
+}
+.primary:hover { background: #11538f; }
+.secondary { color: var(--blue); background: white; border-color: #aec4db; }
+.secondary:hover { background: #eef5fd; }
+.panel .switch { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; }
+.error, .success { padding: 10px 14px; font-size: 14px; margin-top: 15px; }
+.error, .panel .error { background: #fff0ed; color: #982a18; }
+.success, .panel .success { background: #e1f5eb; color: #155d42; }
+.home-panel { display: flex; gap: 28px; align-items: center; }
+.home-panel a { margin: 18px 8px 0 0; }
+@media (max-width: 720px) {
+    .site-header { flex-direction: column; padding: 9px 0 0; }
+    .site-header nav { min-height: 42px; font-size: 14px; }
+    .site-header nav > a, .site-header nav > button, .site-header nav form button { padding: 0 10px; }
+    .site-header nav svg { display: none; }
+    .panel { padding: 18px; }
+    .home-panel { flex-direction: column; gap: 12px; text-align: center; }
+    .workspace { margin: 22px auto; }
+    .panel h1 { font-size: 22px; }
+}
+@media (max-width: 370px) {
+    .site-header nav > a, .site-header nav > button, .site-header nav form button { padding: 0 6px; font-size: 13px; }
+}

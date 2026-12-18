@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 920">
+  <title>Illustrated overview of Dhaka, not for navigation</title>
+  <defs>
+    <!-- Repeating residential streets at different angles in each district. -->
+    <pattern id="streets" width="152" height="114" patternUnits="userSpaceOnUse">
+      <rect width="152" height="114" fill="#eeeee9"/>
+      <path fill="#e7e6e0" d="M5 4h64v14H5zM84 30h64v19H84zM5 86h30v24H5zM42 86h28v24H42z"/>
+      <path d="M0 0H152V114H0ZM0 55h152M76 0v114M0 23h76m0 4h76M0 82h152M38 55v59m75-59v27M47 0v23m61 4v28"
+            fill="none" stroke="#fff" stroke-width="3"/>
+    </pattern>
+    <pattern id="north" href="#streets" patternTransform="rotate(13) scale(1.08)"/>
+    <pattern id="west" href="#streets" patternTransform="rotate(-22) scale(.9)"/>
+    <pattern id="east" href="#streets" patternTransform="rotate(-6) scale(1.12)"/>
+    <pattern id="south" href="#streets" patternTransform="rotate(31) scale(.95)"/>
+    <pattern id="center" href="#streets" patternTransform="rotate(74)"/>
+    <path id="roads" d="M-10 194L147 243 284 229 491 270 745 319 928 288 1220 216
+        M258 -20L310 147 285 229 317 354 368 412 322 500 361 604 282 695 222 940
+        M-20 421L169 417 318 354 549 365 753 397 962 355 1205 426
+        M-10 569L194 573 321 500 491 455 707 485 847 486 971 557 1220 521
+        M-10 652L132 630 361 604 529 581 720 600 832 708 1035 725 1220 693
+        M82 909L249 807 398 801 587 695 741 724 788 805 1126 786 1205 822
+        M429 -5L406 92 372 147 354 242 460 361 425 476 475 598 493 746 530 926
+        M630 -10L653 101 603 236 610 375 595 495 563 576 613 661 661 769 679 930
+        M854 -10L806 114 834 249 846 368 847 486 755 551 719 600 736 720 734 925
+        M1077 -10L1031 119 1026 209 1077 306 1064 390 1124 520 1148 679 1110 930"/>
+    <path id="main" d="M-20 309L212 276Q240 272 277 291L403 357Q440 379 475 424L538 516
+        Q567 566 607 604L710 706 767 760Q797 785 856 798L1053 849 1220 914
+        M113 940L235 802Q275 755 329 709L437 622Q475 594 524 573L689 507
+        Q740 485 787 448L893 368 975 341Q1010 331 1068 335L1210 353
+        M538 -12L525 95 506 162Q500 178 502 198L506 240Q508 265 489 296L456 348
+        Q445 362 451 393L475 424
+        M696 -20L727 91 734 228Q729 323 715 407L689 507 656 646 624 802 608 937
+        M891 -20L917 162 940 247 975 341 1006 496Q1010 555 1037 607L1101 739 1182 940
+        M209 940L366 855Q394 839 428 824L578 760Q623 739 673 730L887 686 1037 607 1220 563"/>
+  </defs>
+
+  <rect width="1200" height="920" fill="url(#east)"/>
+  <path fill="url(#north)" d="M0 0H820L726 320 710 486 401 405 278 293 0 314Z"/>
+  <path fill="url(#west)" d="M0 308L273 290 401 358 478 420 538 515 553 561 438 625 291 742 0 768Z"/>
+  <path fill="url(#south)" d="M179 920L324 714 438 624 555 561 716 712 605 920Z"/>
+  <path fill="url(#center)" d="M697 507L978 339 1038 607 889 685 716 712 606 603 552 561Z"/>
+
+  <!-- Floodplain, parks and lakes. -->
+  <g fill="#dcead3">
+    <path d="M0 0H231L195 92 248 121 178 240 53 296 120 344 187 418 108 476 179 606 82 676 0 842Z"/>
+    <path d="M1200 5L1137 57 1143 150 1198 202ZM1200 756L1133 821 1080 920H1200Z"/>
+  </g>
+  <g fill="#c3e2b3">
+    <path d="M251 0H393L362 98 303 117Z M559 6L666 0 694 62 632 91 549 73Z"/>
+    <path d="M557 144L672 166 651 240 598 223 574 242 535 211Z M287 167L331 141 313 207 275 215Z"/>
+    <path d="M747 47L799 33 834 107 818 215 768 212Z M45 390L114 370 152 402 104 445Z"/>
+    <path d="M506 395L582 401 575 452 543 485 507 445Z M601 406L697 425 675 486 603 473Z"/>
+    <path d="M575 500L620 494 640 513 573 543 552 515Z M312 419L349 407 320 483 293 474Z"/>
+    <path d="M375 261L401 271 429 313 394 326 361 300Z M664 292L701 299 687 364 647 354Z"/>
+    <path d="M1050 411L1102 401 1144 456 1082 481Z M938 26L1011 18 1009 86 958 102Z"/>
+    <path d="M737 619L781 584 831 591 867 638 813 673 770 655Z M783 708L880 697 914 756 863 786 792 752Z"/>
+    <path d="M519 805L594 781 576 868 506 890Z M276 629L331 616 313 670 267 691Z M171 813L115 865 66 825 140 766Z"/>
+    <path d="M359 703Q397 688 394 658L426 640 430 668 412 678 409 705 433 729 472 713 496 743 467 769 418 786 396 753 370 740Z"/>
+  </g>
+  <g fill="#a9d6f3">
+    <path d="M145 -10C205 71 72 109 112 166S236 224 182 315 229 396 194 449 99 461 121 529 218 561 196 624 69 662 93 747 66 848 15 930H-30C2 824 69 792 44 725S141 640 147 605 87 602 73 531 167 443 153 408 112 363 143 308 163 247 92 205 44 109 80 62 63 11 60 -10Z"/>
+    <path d="M1200 493Q1145 517 1081 503T984 490L941 465 929 459 915 447 909 434 868 425 853 432 880 443 902 449 896 466 859 485 840 483 805 516 772 523 760 544 782 543 824 528 864 503 877 504 927 477 963 510Q1034 535 1081 524T1200 518Z"/>
+    <path d="M919 486L896 388 914 361 897 311 871 298 864 261 873 222 846 197 841 125 857 105 853 52 870 4 885 -12 854 -12 834 43 832 110 818 137 832 206 854 226 847 268 856 307 882 324 897 361 881 390 894 447Z"/>
+    <path d="M931 339L947 301 941 249 956 217 942 183 968 97 956 56 982 -7 1008 -10 973 55 984 103 961 180 975 216 959 252 965 306 945 335Z"/>
+    <path d="M374 701L397 689 401 663 420 650 421 664 409 675 406 696 430 740 463 723 488 744 462 761 417 776 407 750 388 733 367 738 351 724 379 719 397 725 408 737 422 749 424 764 466 750 461 739 429 753 396 702 377 713Z"/>
+    <path d="M153 239L223 211 283 140 257 108 275 78 267 32 278 -5H257L252 31 259 78 241 110 265 141 211 201 148 221Z"/>
+    <path d="M524 458L564 464 599 462 672 480 667 489 594 474 567 475 531 470Z"/>
+    <ellipse cx="798" cy="630" rx="11" ry="25" transform="rotate(-34 798 630)"/>
+  </g>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#roads" stroke="#dedfd8" stroke-width="10"/>
+    <use href="#roads" stroke="#fff" stroke-width="7"/>
+    <use href="#main" stroke="#e7bb6f" stroke-width="12"/>
+    <use href="#main" stroke="#ffe6a2" stroke-width="9"/>
+    <path d="M498 181L463 171 439 213 349 192 282 199M509 226L573 241 605 278 732 299
+             M451 392L419 425 383 408 327 437M533 515L493 542 476 598
+             M1064 390L948 449 986 547 925 598M727 320L766 341 851 348 876 311
+             M718 711L771 670 890 644 928 730 1018 753" stroke="#fff" stroke-width="6"/>
+  </g>
+
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#67727b" stroke="#fff"
+     stroke-width="3.5" stroke-opacity=".94" stroke-linejoin="round" paint-order="stroke" font-size="18">
+    <text x="286" y="322">Kallyanpur</text>
+    <text x="449" y="460">Shyamoli</text>
+    <text x="607" y="343">Agargaon</text>
+    <text x="828" y="345">Tejgaon</text>
+    <text x="682" y="575">Farmgate</text>
+    <text x="502" y="642">Lalmatia</text>
+    <text x="1029" y="625">Rampura</text>
+    <text x="788" y="183">Banani</text>
+    <text x="1028" y="238">Gulshan</text>
+    <text x="323" y="805">Hazaribagh</text>
+    <text x="749" y="834">Shahbagh</text>
+    <text x="939" y="754">Kakrail</text>
+    <g font-size="15" fill="#347750" stroke-width="3">
+      <text x="603" y="447">Chandrima Udyan</text>
+      <text x="824" y="734">Ramna Park</text>
+    </g>
+    <g font-size="15" fill="#427da2" font-style="italic" stroke-width="2">
+      <text transform="translate(127 364) rotate(65)">Turag River</text>
+      <text transform="translate(998 507) rotate(15)">Hatirjheel</text>
+    </g>
+    <g fill="#485969" font-size="23" font-weight="bold" letter-spacing="2" stroke-width="4.5">
+      <text x="423" y="93">MIRPUR</text>
+      <text x="311" y="480">MOHAMMADPUR</text>
+      <text x="397" y="703">DHANMONDI</text>
+    </g>
+    <text x="848" y="603" font-size="35" fill="#545e69" stroke-width="5">Dhaka</text>
+  </g>
+</svg>

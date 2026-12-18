@@ -1,0 +1,49 @@
+# Local settings, keys and database files
+/config/local.php
+/config/local.php.*
+.env
+.env.*
+*.pem
+*.key
+*.ini
+*.log
+*.sql
+!/database/schema.sql
+!/database/seed.sql
+!/database/migrations/*.sql
+*.sql.gz
+*.sql.zip
+*.dump
+/dumps/
+/backups/
+/.local-mysql/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.bak
+*~
+
+# Personal planning files
+AGENTS.md
+AGENTS.override.md
+CLAUDE*.md
+Claude*.md
+claude*.md
+CHATGPT*.md
+ChatGPT*.md
+chatgpt*.md
+CODEX*.md
+Codex*.md
+codex*.md
+.claude/
+.codex/
+.chatgpt/
+PROJECT_CONTEXT.md
+Website plan/
+personal-notes/
+
+/var/
+/demo-accounts*.txt

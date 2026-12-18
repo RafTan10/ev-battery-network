@@ -66,6 +66,12 @@
 .shop-row:hover { background: #f4f9ff; }
 .shop-row[aria-pressed="true"] { background: #e7f2ff; box-shadow: inset 4px 0 var(--blue); }
 .distance { margin-left: auto; white-space: nowrap; color: #175c9f; font-size: 14px; font-weight: bold; }
+/* #5: the details link sits beside the row button and shares its highlight. */
+.shop-item { display: flex; border-bottom: 1px solid var(--border); }
+.shop-item .shop-row { flex: 1; min-width: 0; border-bottom: 0; }
+.details-link { display: flex; align-items: center; padding: 0 18px 0 6px; color: var(--blue); font-size: 14px; font-weight: bold; white-space: nowrap; background: white; }
+.details-link:hover { background: #f4f9ff; }
+.shop-item:has([aria-pressed="true"]) .details-link { background: #e7f2ff; }
 .key { gap: 25px; padding: 16px 22px; border-top: 1px solid var(--border); }
 .key span { gap: 6px; font-size: 14px; }
 .key img { width: 23px; }
@@ -148,6 +154,7 @@
     .shop-row img { width: 28px; }
     .shop-row span span { font-size: 13px; margin-top: 3px; }
     .distance { font-size: 13px; }
+    .details-link { padding: 0 14px 0 4px; font-size: 13px; }
     #map-status { bottom: 9px; font-size: 12px; padding: 6px 9px; }
     .shop-pin { width: 25px; }
     .shop-pin span { font-size: 12px; max-width: 165px; }

@@ -15,6 +15,9 @@
     <?php if (($activePage ?? '') === 'operator'): ?>
         <link rel="stylesheet" href="/assets/css/operator.css">
     <?php endif; ?>
+    <?php foreach ($pageStyles ?? [] as $style): ?>
+        <link rel="stylesheet" href="<?= htmlspecialchars($style, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endforeach; ?>
     <script defer src="/assets/js/base.js"></script>
 </head>
 <body>

@@ -17,9 +17,13 @@ require __DIR__ . '/../app/includes/header.php';
                 <p>Choose a location to see verified shops in order of distance.</p>
             <?php elseif ($role === 'shop_operator'): ?>
                 <h2>My shop</h2>
-                <p>Manage shop information, opening hours and battery stock.</p>
+                <p>Manage shop information, opening hours, stock, staff, services and walk-in work.</p>
                 <a class="primary" href="/profile.php">Edit shop profile</a>
                 <a class="secondary" href="/inventory.php">Battery inventory</a>
+                <a class="secondary" href="/employees.php">Employees</a>
+                <a class="secondary" href="/services.php">Services</a>
+                <a class="secondary" href="/charging.php">Charging</a>
+                <a class="secondary" href="/jobs.php">Service jobs</a>
             <?php else: ?>
                 <h2>Network directory</h2>
                 <p>Review the public map of verified official and local shops.</p>

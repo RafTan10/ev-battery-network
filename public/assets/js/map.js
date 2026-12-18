@@ -57,7 +57,14 @@ function renderList() {
             row.append(distance);
         }
         row.addEventListener('click', () => selectShop(shop, false));
-        item.append(row);
+        // #5: a separate link beside the selection button, never inside it.
+        const details = document.createElement('a');
+        details.className = 'details-link';
+        details.href = '/shop.php?id=' + encodeURIComponent(shop.id);
+        details.textContent = 'View details';
+        details.setAttribute('aria-label', 'View details for ' + shop.name);
+        item.className = 'shop-item';
+        item.append(row, details);
         list.append(item);
     }
     list.scrollTop = 0;

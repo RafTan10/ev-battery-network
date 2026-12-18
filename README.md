@@ -4,7 +4,7 @@ BRAC University · CSE370 Database Systems · Dhaka
 
 Feature 3 lists verified shops in Dhaka. Select a shop or its building marker to highlight both. Use my location requests browser permission. Pick on map lets you set a point without sharing your device location. Clear returns to the Dhaka overview.
 
-Use the search bar and filters (#4) to narrow the list and markers by shop name, area, available service, type and in-stock battery model. Register a customer or log in by phone (#1). Open Dashboard to see the tools for your role. Shop operators can edit their own profile and hours (#12) and manage battery inventory (#15). Public shop details (#5) are reserved for the next developer.
+Use the search bar and filters (#4) to narrow the list and markers by shop name, area, available service, type and in-stock battery model. Register a customer or log in by phone (#1). Open Dashboard to see the tools for your role. Shop operators can edit their own profile and hours (#12) and manage battery inventory (#15). Each list row has a View details link to the public shop page (#5). Verified operators can also manage employees (#13), services and rates (#14), walk-in charging (#18) and walk-in servicing and repair jobs (#19) from the dashboard.
 
 Read [the shared contracts](docs/contracts.md) before branching.
 
@@ -83,9 +83,19 @@ On a fresh sample database, run `php scripts/setup-demo.php` once. It gives the 
 
 - ID 1 opens the admin dashboard. Shop approval belongs to a separate feature.
 - ID 11 manages official shop 101. ID 12 manages local shop 102. ID 17 manages pending shop 107 and cannot edit inventory.
+- ID 14 manages local shop 104. ID 13 manages official shop 103, whose charging starts unavailable.
 - Register a new customer in the browser. Use a local 11-digit phone number beginning with 01 or its +880 equivalent and a password of at least eight characters (maximum 72 bytes).
 
-### 6. Start the site
+### 6. Add sample bike models for repair jobs if needed
+
+The seed has no bike models, so the repair form (#19) has nothing to choose from. On your local development database, run the optional fixture once. It adds four fictional models under the two seeded brands. Running it again adds nothing. The 16 seed checks still pass afterwards.
+
+```powershell
+php scripts/dev-bike-models.php           # shows the target database and does nothing
+php scripts/dev-bike-models.php --apply
+```
+
+### 7. Start the site
 
 ```powershell
 php -S 127.0.0.1:8888 -t public
@@ -99,15 +109,19 @@ Open [the local site](http://127.0.0.1:8888/). Check the About dialog, resize th
 | --- | --- |
 | `public/index.php`, `public/shops.php` | Directory UI and filtered shop JSON |
 | `public/register.php`, `login.php`, `logout.php`, `dashboard.php` | Account forms and role dashboards |
+| `public/shop.php` | Public details for one verified shop (#5) |
 | `public/profile.php`, `inventory.php` | Shop operator forms |
+| `public/employees.php`, `services.php`, `charging.php`, `jobs.php` | Operator staff, services, walk-in charging and repair jobs (#13, #14, #18, #19) |
 | `app/auth.php`, `app/profile.php` | Session, CSRF and access helpers, profile and hours validation |
+| `app/operator-tools.php` | Dhaka time, BDT formatting, input checks, one-time form tokens and the verified-shop lock used by #5 and the operator pages |
 | `public/assets/css/`, `js/`, `images/` | Shared styles, vanilla JavaScript and original static illustrations |
 | `app/includes/` | Shared PHP header, navigation, About dialog and footer |
 | `app/config.php`, `config/example.php` | Read settings from your ignored `config/local.php` |
 | `app/db.php` | Call `db()` for one strict MySQLi connection per request |
-| `app/queries/` | Handwritten prepared SQL in PHP. Includes account, directory, shop profile and inventory queries |
+| `app/queries/` | Handwritten prepared SQL in PHP. Includes account, directory, shop profile, inventory, shop details, employee, service, charging and repair job queries |
 | `database/schema.sql`, `database/seed.sql` | Original schema and one-time fictional data |
 | `scripts/check.php` | CLI connectivity and seed checks |
+| `scripts/dev-bike-models.php` | Optional, repeatable fictional bike models for local repair tests |
 | `docs/contracts.md` | Agreed URLs, data fields, sessions, branch ownership and test cases |
 
 Use `require_once` with `__DIR__` for shared PHP files. Bind request values with MySQLi prepared statements. Keep credentials, SQL errors and internal paths out of browser responses.
@@ -134,6 +148,17 @@ Use a separate copy of the sample database for changes. Never import a fresh see
 2. On the map, combine Mirpur, Charging, Official and model 201. Only shop 101 should remain. Select Local and expect no results. Reset and check that the list and markers return together.
 3. Sign in as operator 12. Edit the shop hours, leave a day blank for closed and reload. Overlapping hours must fail. The shop type and represented brand are controlled at admin approval.
 4. In inventory, change model 201 from zero to a positive quantity. Repeat the Local search above. Shop 102 should appear. Restore zero and check that it disappears. Operator 11 should see only models belonging to the shop's brand.
+
+## Test the operator services
+
+Use a disposable copy of the sample database with the demo accounts enabled and the bike model fixture applied.
+
+1. **#5** Open a shop from the list with View details. `/shop.php?id=104` shows five services, BDT 350.00 per swap and three stock rows with 9 units of Local-48-18. Shop 101 shows 8 units of RV-48-20 and RV-60-30 as out of stock. `/shop.php`, `?id=abc` and `?id=0` give 400. `?id=107` and `?id=999` give the same 404 page.
+2. **#13** As operator 14, add employee 7001 with phone `+880 1711-000101`. It is stored as `01711000101`. Adding 7001 again, also as operator 11, says the ID is in use. Edit the name, open Remove and press Cancel, then remove it with Remove employee. Operator 11 gets 404 for `/employees.php?edit=7001`.
+3. **#14** As operator 11, change the Charging rate and check `/shop.php?id=101`. Mark Charging unavailable. Shop 101 leaves the map's Charging filter but still lists charging as temporarily unavailable. Mark it available to restore the result. Shop 104 does not change. Swap rows have no rate field.
+4. **#18** As operator 11, start charging for a fictional plate, try to start the same plate again, then finish it. The completed row shows duration, the applied BDT 65.00 hourly rate and the total that MySQL calculated. Operator 13 cannot start charging because shop 103's offer is unavailable.
+5. **#19** As operator 11, open a repair for a Rivo Volt model. Only Rivo Volt models are listed, and a posted Nobin EV model is rejected. As operator 14, open repairs for both brands, reuse an existing plate, try Complete job with a blank cost, then complete it with a cost.
+6. Operator 17's pending shop sees a verification message on all four pages. Guests are sent to login. Customers and the admin get 403.
 
 ## Before sharing the baseline
 

@@ -1,11 +1,12 @@
 # Shared website contracts
 
-The directory (#3 and #4), accounts (#1), operator profile (#12) and inventory (#15) share the finalized SQL schema. Shop details (#5) remain planned.
+The directory (#3 and #4), accounts (#1), operator profile (#12), inventory (#15), shop details (#5), employees (#13), services (#14), walk-in charging (#18) and walk-in repair jobs (#19) share the finalized SQL schema.
 
 ## Ownership
 
 - Developer 1 maintains the map, accounts, filters, profile and inventory. The map and list share one verified-shop API.
-- Developer 2 will implement #5, #13, #14, #18 and #19. Suggested files for #5 are `public/shop.php`, `app/queries/shop-details.php` and `public/assets/css/shop.css`.
+- Developer 2 maintains #5, #13, #14, #18 and #19 in `public/shop.php`, `employees.php`, `services.php`, `charging.php`, `jobs.php`, the matching files in `app/queries/`, `app/operator-tools.php`, `shop.css`, `operator-services.css` and `operator-forms.js`.
+- Pages can add their own stylesheets with `$pageStyles = ['/assets/css/<file>.css'];` before including the header.
 - Coordinate shared layout and API changes before merging. Use `app/includes/header.php` and `footer.php` on HTML pages. Set `$pageTitle` and `$activePage` before including the header. Use `id="main"` on the main element for the skip link. Keep feature styles separate from `base.css`.
 
 ## URLs and navigation
@@ -16,7 +17,7 @@ All paths start at the `public/` web root. Guests can browse the map, register a
 | --- | --- |
 | `GET /` | The map and list use the same result set |
 | `GET /shops.php` | Verified shops with optional coordinates and filters below |
-| `GET /shop.php?id=101` | Planned for #5. HTML for one verified shop. Missing or invalid ID gives 400. Pending and unknown shops both give 404 |
+| `GET /shop.php?id=101` | HTML for one verified shop (#5), open to everyone. A missing or malformed ID gives 400. Pending and unknown shops give the same 404 page |
 | `GET /register.php` and `GET /login.php` | HTML forms available to guests |
 | `POST /register.php` | Form fields `phone_number`, `password`, `password_confirm`, `csrf_token`. Success redirects to `/login.php` |
 | `POST /login.php` | Form fields `phone_number`, `password`, `csrf_token`. Success redirects to `/` |
@@ -24,6 +25,10 @@ All paths start at the `public/` web root. Guests can browse the map, register a
 | `GET /dashboard.php` | Customer, shop operator or admin dashboard |
 | `GET /profile.php`, `POST /profile.php` | Load or save the signed-in operator's shop and weekly hours |
 | `GET /inventory.php`, `POST /inventory.php` | Load stock or save an eligible model for a verified operator shop |
+| `GET /employees.php`, `POST /employees.php` | #13 staff list. `?edit=<id>` and `?remove=<id>` show the edit form and the removal confirmation |
+| `GET /services.php`, `POST /services.php` | #14 catalog with this shop's offers, rates and availability |
+| `GET /charging.php`, `POST /charging.php` | #18 start, list and finish walk-in charging sessions |
+| `GET /jobs.php`, `POST /jobs.php` | #19 open, update and complete walk-in servicing and repair jobs |
 
 Use HTTP 303 for successful form redirects. Show validation errors in the HTML form. Return 403 for a bad CSRF token. The API always responds with `application/json; charset=utf-8`, including errors.
 
@@ -60,7 +65,7 @@ Example response for `GET /shops.php?area=Mirpur&service_id=2&shop_type=Official
 }
 ```
 
-Map `shop_id`, `shop_name`, `shop_type`, `area`, `latitude` and `longitude` to the keys above. Return IDs as integers and coordinates as JSON numbers. Cast MySQL decimal strings where necessary. `distance_km` is a nonnegative number in kilometres or `null`. Round only for display. Selection currently highlights the same shop in both views. When #5 is ready, add a separate details link to `/shop.php?id=<id>`.
+Map `shop_id`, `shop_name`, `shop_type`, `area`, `latitude` and `longitude` to the keys above. Return IDs as integers and coordinates as JSON numbers. Cast MySQL decimal strings where necessary. `distance_km` is a nonnegative number in kilometres or `null`. Round only for display. Selection highlights the same shop in both views. Each list row also has a separate View details link to `/shop.php?id=<id>` outside the selection button.
 
 - HTTP 200 with no matches returns `{"shops":[]}`.
 - HTTP 400 for an invalid request returns `{"error":{"code":"invalid_input","message":"Check the search parameters."}}`.
@@ -85,7 +90,7 @@ Both forms require `csrf_token` and the `shop_operator` role. The server uses th
 - Profile fields are `shop_name`, `area`, `street_address`, `latitude`, `longitude` and `hours[1]` through `hours[7]`. Use Monday through Sunday and local 24-hour time. A blank day is closed. Separate shifts with commas, such as `09:00-12:00, 14:00-18:00`. End at 24:00 and start at 00:00 the next day for overnight shifts. The profile and weekly intervals save in one transaction. Coordinates can be entered manually or selected on the map when configured.
 - Inventory fields are `action` (add or update), `battery_model_id`, `quantity_on_hand` and `low_stock_threshold`. Quantities and thresholds are nonnegative whole numbers. Save the absolute quantity. A zero row remains listed as out of stock and is excluded from availability searches. Only verified shops may write. Official shops must match the model's brand. Local shops may stock any catalog model, including unbranded batteries.
 
-## Planned shop details for #5
+## Shop details for #5
 
 Use three groups of data for the HTML page. Fetch one verified `shop` row first, then load its hours, offers and stock separately so that a shop's services cannot multiply its inventory rows.
 
@@ -102,6 +107,19 @@ Use three groups of data for the HTML page. Fetch one verified `shop` row first,
 | Mirpur, Charging (2), Local, model 201 | No result. Shop 102 has zero units |
 | Mohammadpur, Charging (2), Official, model 203 | No result. Shop 103 has 5 units but charging is unavailable |
 | Shop 104 | 5 offers, 3 stock rows and BDT 350.00 per swap. Local model 204 has 9 units |
-| Planned #5 page for shop 107 or an unknown ID | Same 404 page |
+| #5 page for shop 107 or an unknown ID | Same 404 page |
+| #18 at shop 101, 90 minutes at BDT 65.00 per hour | Total BDT 97.50 |
+| #19 at shop 101 with a Nobin EV model | Rejected. Official shops service their own brand only |
 
 The seed also includes delivery (1), servicing and repair (3), battery swap (4) and mechanic visits (5). Shop types are assigned at approval. Official stock must match the represented brand. The CLI check detects mismatches in the seed. The inventory query enforces the rule on both add and update. Follow the finalized EER for later sales. Charge delivery once per order, charge zero for pickup and add no emergency surcharge.
+
+## Operator forms for #13, #14, #18 and #19
+
+All four pages use the `shop_operator` role, `csrf_token` and a one-time `form_once` token. A reused token changes nothing and shows a notice. Writes run in a transaction that locks the signed-in operator's shop row and require a verified shop. Pending shops see a message instead of the forms. Every lookup is scoped to the session operator. Form fields never supply an operator, shop, role, brand, price snapshot or verification status.
+
+- **Employees (#13).** Fields are `action` (add, update or remove), `employee_id`, `employee_name` and `phone_number`. The ID is a manually chosen, globally unique positive integer and cannot change after it is added. Names are trimmed, at most 150 characters. Phones use the account rule and are stored as `01XXXXXXXXX`. Rows are scoped by `supervisor_id`, the operator's user ID. Employees never receive `user_account` rows.
+- **Services (#14).** Fields are `action` (add, rate or availability), `service_type_id`, `service_rate` and `is_available`. Rates are nonnegative `DECIMAL(12,2)` values. Charging is hourly. Swap offers (4) always store a NULL rate and show the current global `swap_rate`. Availability is set to the requested value, not flipped. Disabled offers keep their prices. Viewing the page never creates offers.
+- **Charging (#18).** `start` takes `plate_number` (trimmed, single-spaced, Latin letters uppercased, at most 40 characters). It needs an available Charging offer with a rate and no active session for the same plate at this shop. One transaction inserts `activity` with a NULL customer and this handling shop, then `charging_session` with the same ID and the offer's current rate copied to `hourly_rate_applied`. `finish` takes `activity_id` and an optional `ended_at` (`YYYY-MM-DDTHH:MM`, Dhaka time, blank for now). It cannot be before the start or in the future. MySQL generates `total_cost`. No payment is created.
+- **Repair jobs (#19).** `open` takes `plate_number`, `bike_model_id`, `problem_description` (required, at most 2000 characters), optional `work_notes` (4000) and optional `cost`. It needs an available Servicing and repair offer. An official shop accepts only bike models of its represented brand. An existing plate reuses its bike only when the model matches. A new plate creates a bike with a NULL owner. One transaction writes the bike if needed, then `activity` and `service_job` with status `open`. `save` and `complete` take `activity_id`, `work_notes` and `cost`. Only open jobs at this shop change. Completion requires a cost. Booked and cancelled jobs are shown read-only.
+
+PHP reads the current time in Asia/Dhaka and binds it to SQL, so the MySQL server time zone does not affect created, start, end or swap-rate times.

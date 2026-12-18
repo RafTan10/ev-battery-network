@@ -1,0 +1,67 @@
+/* Operator pages for #13, #14, #18 and #19. Loaded only by those pages. */
+.ops a { color: var(--blue); }
+.ops .notice { padding: 10px 14px; font-size: 14px; margin-top: 15px; background: #fff7e3; color: #6b4a00; }
+.ops .panel h2 { margin-bottom: 4px; }
+.ops .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 18px; align-items: end; margin-top: 16px; }
+.ops .field-row .wide { grid-column: 1 / -1; }
+.ops .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.ops .button-row a { font-size: 14px; }
+@media (min-width: 600px) { .ops .field-row > .button-row { grid-column: span 2; } }
+.ops .fixed-id { font-size: 14px; }
+.ops .fixed-id span { display: block; font-weight: bold; }
+.ops .fixed-id strong { display: block; margin-top: 5px; padding: 9px 10px; min-height: 42px; background: #f3f6f9; border: 1px solid var(--border); border-radius: 3px; }
+.ops .panel textarea { min-height: 80px; resize: vertical; }
+.ops .danger { border: 1px solid #b23a24; background: #b23a24; color: white; border-radius: 3px; padding: 10px 18px; font: bold 15px/1.4 Arial, sans-serif; }
+.ops .danger:hover { background: #922c19; }
+.ops .small { padding: 7px 12px; font-size: 14px; }
+.ops button:disabled { opacity: .6; cursor: progress; }
+.ops .confirm { border-color: #e2b4aa; }
+
+.ops .table-scroll { overflow-x: auto; margin-top: 12px; }
+.ops .data-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.ops .data-table th, .ops .data-table td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.ops .data-table thead th { font-size: 13px; color: var(--muted); }
+.ops .data-table .num { text-align: right; white-space: nowrap; }
+.ops .data-table .actions { white-space: nowrap; text-align: right; padding-right: 0; }
+.ops .data-table .actions a + a { margin-left: 14px; }
+.ops .visually-hidden { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+.ops .status { display: inline-block; padding: 1px 8px; border-radius: 3px; font-size: 13px; font-weight: bold; white-space: nowrap; }
+.ops .status.on { background: #e1f5eb; color: #155d42; }
+.ops .status.off { background: #fff0ed; color: #982a18; }
+.ops .status.none { background: #eef2f5; color: #4c5d6d; }
+.ops .status.done { background: #e7f0fa; color: #1c4f82; }
+
+/* #14 one row per catalog service */
+.ops .service-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, auto); gap: 12px 20px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.ops .service-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.ops .service-row h3 { font-size: 16px; margin: 0 0 4px; }
+.ops .service-row p { margin: 0; font-size: 14px; }
+.ops .service-forms { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; align-items: end; }
+.ops .service-forms form { display: flex; gap: 8px; align-items: end; }
+.ops .service-forms label { display: grid; gap: 3px; font-size: 13px; }
+.ops .service-forms label input:not([type=hidden]) { margin: 0; }
+.ops .service-forms input:not([type=hidden]) { width: 130px; min-height: 38px; padding: 7px 9px; }
+
+/* #18 and #19 cards for active work */
+.ops .work-list { list-style: none; padding: 0; margin-top: 8px; }
+.ops .work-item { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.ops .work-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.ops .work-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+.ops .work-head strong { font-size: 17px; }
+.ops .work-meta { font-size: 14px; color: var(--muted); margin-top: 3px; }
+.ops .work-item form { margin-top: 10px; }
+
+@media (max-width: 720px) {
+    .ops .service-row { grid-template-columns: 1fr; }
+    .ops .service-forms { justify-content: flex-start; }
+    .ops .service-forms form { flex-wrap: wrap; }
+    .ops .data-table { font-size: 14px; }
+}
+@media (max-width: 560px) {
+    /* Completed charging and job tables become one card per row with labels. */
+    .ops .stacked thead { position: absolute; clip-path: inset(50%); }
+    .ops .stacked tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .ops .stacked th, .ops .stacked td { display: flex; justify-content: space-between; gap: 14px; padding: 3px 0; border: 0; text-align: right; }
+    .ops .stacked [data-label]::before { content: attr(data-label); flex: none; font-weight: bold; font-size: 13px; color: var(--muted); text-align: left; }
+}

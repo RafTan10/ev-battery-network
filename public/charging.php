@@ -60,7 +60,7 @@ try {
     $recent = $verified ? recentCharging($shopId) : [];
     $offer = null;
     foreach ($verified ? serviceCatalogForShop($shopId) : [] as $service) {
-        if ((int) $service['service_type_id'] === SERVICE_CHARGING) $offer = $service;
+        if ((int) $service['service_type_id'] === SERVICE_CHARGING && $service['is_available'] !== null) $offer = $service;
     }
 } catch (Throwable $exception) {
     http_response_code(503);

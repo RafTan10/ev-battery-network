@@ -4,7 +4,7 @@ BRAC University · CSE370 Database Systems · Dhaka
 
 Feature 3 lists verified shops in Dhaka. Select a shop or its building marker to highlight both. Use my location requests browser permission. Pick on map lets you set a point without sharing your device location. Clear returns to the Dhaka overview.
 
-Use the search bar and filters (#4) to narrow the list and markers by shop name, area, available service, type and in-stock battery model. Register a customer or log in by phone (#1). Open Dashboard to see the tools for your role. Shop operators can edit their own profile and hours (#12) and manage battery inventory (#15). Each list row has a View details link to the public shop page (#5). Verified operators can also manage employees (#13), services and rates (#14), walk-in charging (#18) and walk-in servicing and repair jobs (#19) from the dashboard.
+Use the search bar and filters (#4) to narrow the list and markers by shop name, area, available service, type and in-stock battery model. Register a customer or log in by phone (#1). Open Dashboard to see the tools for your role. Shop operators can edit their own profile and hours (#12) and manage battery inventory (#15). Each list row has a View details link to the public shop page (#5). Verified operators can also manage employees (#13), services and rates (#14), walk-in charging (#18) and walk-in servicing and repair jobs (#19) from the dashboard. They also get a low-stock alert (#30) and can record battery swaps (#21). Local shops can add their own unbranded battery models (#16). The admin approves pending shops and links official shops to a brand (#23), and sets the network-wide swap charge (#25).
 
 Read [the shared contracts](docs/contracts.md) before branching.
 
@@ -112,13 +112,16 @@ Open [the local site](http://127.0.0.1:8888/). Check the About dialog, resize th
 | `public/shop.php` | Public details for one verified shop (#5) |
 | `public/profile.php`, `inventory.php` | Shop operator forms |
 | `public/employees.php`, `services.php`, `charging.php`, `jobs.php` | Operator staff, services, walk-in charging and repair jobs (#13, #14, #18, #19) |
+| `public/swaps.php`, `local-batteries.php` | Battery swaps and local battery models (#21, #16) |
+| `public/admin-shops.php`, `swap-rates.php` | Admin shop approval and swap charge (#23, #25) |
+| `app/includes/low-stock-alert.php` | Low-stock alert panel on the operator dashboard and inventory page (#30) |
 | `app/auth.php`, `app/profile.php` | Session, CSRF and access helpers, profile and hours validation |
 | `app/operator-tools.php` | Dhaka time, BDT formatting, input checks, one-time form tokens and the verified-shop lock used by #5 and the operator pages |
 | `public/assets/css/`, `js/`, `images/` | Shared styles, vanilla JavaScript and original static illustrations |
 | `app/includes/` | Shared PHP header, navigation, About dialog and footer |
 | `app/config.php`, `config/example.php` | Read settings from your ignored `config/local.php` |
 | `app/db.php` | Call `db()` for one strict MySQLi connection per request |
-| `app/queries/` | Handwritten prepared SQL in PHP. Includes account, directory, shop profile, inventory, shop details, employee, service, charging and repair job queries |
+| `app/queries/` | Handwritten prepared SQL in PHP. Includes account, directory, shop profile, inventory, shop details, employee, service, charging, repair job, swap, swap charge, shop approval, local model and low-stock queries |
 | `database/schema.sql`, `database/seed.sql` | Original schema and one-time fictional data |
 | `scripts/check.php` | CLI connectivity and seed checks |
 | `scripts/dev-bike-models.php` | Optional, repeatable fictional bike models for local repair tests |
@@ -159,6 +162,16 @@ Use a disposable copy of the sample database with the demo accounts enabled and 
 4. **#18** As operator 11, start charging for a fictional plate, try to start the same plate again, then finish it. The completed row shows duration, the applied BDT 65.00 hourly rate and the total that MySQL calculated. Operator 13 cannot start charging because shop 103's offer is unavailable.
 5. **#19** As operator 11, open a repair for a Rivo Volt model. Only Rivo Volt models are listed, and a posted Nobin EV model is rejected. As operator 14, open repairs for both brands, reuse an existing plate, try Complete job with a blank cost, then complete it with a cost.
 6. Operator 17's pending shop sees a verification message on all four pages. Guests are sent to login. Customers and the admin get 403.
+
+## Test the admin, swap and local battery features
+
+Use the same disposable database with the demo accounts enabled.
+
+1. **#30** Operator 14's dashboard and inventory page list NB-60-24 as out of stock and RV-48-20 with 2 left. Raise RV-48-20 to 5 and it leaves the list. Operator 13 sees no alert.
+2. **#25** As the admin (ID 1), open Swap charge. A negative fee, a past start time or a time that already has a fee is refused. A future fee shows as Scheduled. A fee with a blank start time is in force at once and appears on `/shop.php?id=104`.
+3. **#21** As operator 14, record a swap. It shows the fee in force and today's total. A second click on the same form changes nothing. Operator 11's shop does not offer swaps and cannot record one. Mark swap unavailable under Services and recording is refused.
+4. **#16** As operator 14, add a local model with optional first stock. The same model number again is refused, ignoring case. Operator 11's official shop is refused. Operator 12 can then stock the new model from its inventory page.
+5. **#23** As the admin, open Verify shops. Official without a brand is refused. Approve West Gate Cells (107) as Official for Nobin EV. It appears on the map, `/shop.php?id=107` opens, and operator 17's inventory offers only NB-60-24. Approving it again is refused.
 
 ## Before sharing the baseline
 

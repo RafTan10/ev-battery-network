@@ -1,0 +1,12 @@
+/* #6 battery browser. Loaded only by batteries.php. */
+.batteries .filters { padding-bottom: 18px; }
+.batteries .filters .field-row { margin-top: 0; }
+.batteries .filters p { margin: 12px 0 0; font-size: 14px; }
+.batteries .result-count { font-size: 18px; margin: 24px 0 10px; }
+.batteries .battery-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.batteries .battery-card { margin: 0; padding: 16px 20px; }
+.batteries .battery-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.batteries .battery-head h3 { margin: 0; font-size: 18px; }
+.batteries .battery-head .price { margin-left: auto; font-weight: bold; color: #175c9f; white-space: nowrap; }
+.batteries .battery-card p { margin: 6px 0 0; font-size: 15px; }
+.batteries .stock.none { color: var(--muted); }

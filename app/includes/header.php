@@ -34,6 +34,7 @@
             </svg>
             Shop map
         </a>
+        <a href="/batteries.php" <?= ($activePage ?? '') === 'batteries' ? 'aria-current="page"' : '' ?>>Batteries</a>
         <button type="button" id="about-button" aria-haspopup="dialog" aria-controls="about">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>

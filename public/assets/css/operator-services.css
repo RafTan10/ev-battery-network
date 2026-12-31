@@ -65,3 +65,19 @@
     .ops .stacked th, .ops .stacked td { display: flex; justify-content: space-between; gap: 14px; padding: 3px 0; border: 0; text-align: right; }
     .ops .stacked [data-label]::before { content: attr(data-label); flex: none; font-weight: bold; font-size: 13px; color: var(--muted); text-align: left; }
 }
+
+/* #24 catalog rows and fit checkboxes, #2 bikes */
+.ops .catalog-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.ops .inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.ops .work-item form.inline-form { margin-top: 0; }
+.ops .inline-form input:not([type=hidden]) { width: 220px; min-height: 38px; padding: 7px 9px; margin: 0; }
+.ops .brand-tag { font-size: 14px; min-width: 90px; }
+.ops .catalog-item .work-meta { margin: 0; flex: 1; }
+.ops .fit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 18px; margin: 12px 0; padding: 0; border: 0; }
+.ops .fit-grid legend { font-weight: bold; margin-bottom: 8px; }
+.ops .fit-grid label { display: flex; gap: 8px; align-items: center; font-weight: normal; font-size: 15px; }
+.ops .fit-grid input { width: auto; min-height: 0; margin: 0; }
+@media (max-width: 560px) {
+    .ops .inline-form input:not([type=hidden]) { width: 100%; }
+    .ops .inline-form label { flex: 1 1 100%; }
+}

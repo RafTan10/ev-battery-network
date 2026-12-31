@@ -4,7 +4,7 @@ BRAC University · CSE370 Database Systems · Dhaka
 
 Feature 3 lists verified shops in Dhaka. Select a shop or its building marker to highlight both. Use my location requests browser permission. Pick on map lets you set a point without sharing your device location. Clear returns to the Dhaka overview.
 
-Use the search bar and filters (#4) to narrow the list and markers by shop name, area, available service, type and in-stock battery model. Register a customer or log in by phone (#1). Open Dashboard to see the tools for your role. Shop operators can edit their own profile and hours (#12) and manage battery inventory (#15). Each list row has a View details link to the public shop page (#5). Verified operators can also manage employees (#13), services and rates (#14), walk-in charging (#18) and walk-in servicing and repair jobs (#19) from the dashboard. They also get a low-stock alert (#30) and can record battery swaps (#21). Local shops can add their own unbranded battery models (#16). The admin approves pending shops and links official shops to a brand (#23), and sets the network-wide swap charge (#25).
+Use the search bar and filters (#4) to narrow the list and markers by shop name, area, available service, type and in-stock battery model. Register a customer or log in by phone (#1). Open Dashboard to see the tools for your role. Shop operators can edit their own profile and hours (#12) and manage battery inventory (#15). Each list row has a View details link to the public shop page (#5). Verified operators can also manage employees (#13), services and rates (#14), walk-in charging (#18) and walk-in servicing and repair jobs (#19) from the dashboard. They also get a low-stock alert (#30) and can record battery swaps (#21). Local shops can add their own unbranded battery models (#16). The admin approves pending shops and links official shops to a brand (#23), and sets the network-wide swap charge (#25). The admin also manages brands, bike models, the official battery catalog and which bikes each battery fits (#24). Customers add their bikes (#2), and anyone can browse batteries by brand, model, specs and origin, or by what fits their bike (#6).
 
 Read [the shared contracts](docs/contracts.md) before branching.
 
@@ -114,6 +114,8 @@ Open [the local site](http://127.0.0.1:8888/). Check the About dialog, resize th
 | `public/employees.php`, `services.php`, `charging.php`, `jobs.php` | Operator staff, services, walk-in charging and repair jobs (#13, #14, #18, #19) |
 | `public/swaps.php`, `local-batteries.php` | Battery swaps and local battery models (#21, #16) |
 | `public/admin-shops.php`, `swap-rates.php` | Admin shop approval and swap charge (#23, #25) |
+| `public/admin-catalog.php`, `admin-batteries.php` | Admin brands, bike models, battery catalog and fits (#24) |
+| `public/bikes.php`, `batteries.php` | Customer bikes (#2) and the public battery browser (#6) |
 | `app/includes/low-stock-alert.php` | Low-stock alert panel on the operator dashboard and inventory page (#30) |
 | `app/auth.php`, `app/profile.php` | Session, CSRF and access helpers, profile and hours validation |
 | `app/operator-tools.php` | Dhaka time, BDT formatting, input checks, one-time form tokens and the verified-shop lock used by #5 and the operator pages |
@@ -121,7 +123,7 @@ Open [the local site](http://127.0.0.1:8888/). Check the About dialog, resize th
 | `app/includes/` | Shared PHP header, navigation, About dialog and footer |
 | `app/config.php`, `config/example.php` | Read settings from your ignored `config/local.php` |
 | `app/db.php` | Call `db()` for one strict MySQLi connection per request |
-| `app/queries/` | Handwritten prepared SQL in PHP. Includes account, directory, shop profile, inventory, shop details, employee, service, charging, repair job, swap, swap charge, shop approval, local model and low-stock queries |
+| `app/queries/` | Handwritten prepared SQL in PHP. Includes account, directory, shop profile, inventory, shop details, employee, service, charging, repair job, swap, swap charge, shop approval, local model, low-stock, catalog, bike and battery browsing queries |
 | `database/schema.sql`, `database/seed.sql` | Original schema and one-time fictional data |
 | `scripts/check.php` | CLI connectivity and seed checks |
 | `scripts/dev-bike-models.php` | Optional, repeatable fictional bike models for local repair tests |
@@ -172,6 +174,14 @@ Use the same disposable database with the demo accounts enabled.
 3. **#21** As operator 14, record a swap. It shows the fee in force and today's total. A second click on the same form changes nothing. Operator 11's shop does not offer swaps and cannot record one. Mark swap unavailable under Services and recording is refused.
 4. **#16** As operator 14, add a local model with optional first stock. The same model number again is refused, ignoring case. Operator 11's official shop is refused. Operator 12 can then stock the new model from its inventory page.
 5. **#23** As the admin, open Verify shops. Official without a brand is refused. Approve West Gate Cells (107) as Official for Nobin EV. It appears on the map, `/shop.php?id=107` opens, and operator 17's inventory offers only NB-60-24. Approving it again is refused.
+
+## Test the catalog, bikes and battery browser
+
+The seed has no fit data, so set it up through #24 first. Run `php scripts/dev-bike-models.php --apply` if there are no bike models.
+
+1. **#24** As the admin, open Brands and bike models. Add a brand and a bike model. A duplicate name (any capitalisation) is refused. Deleting Rivo Volt is refused because it is in use; a new unused brand can be deleted. On Battery catalog, add an official battery, then tick the bike models it fits. A Rivo Volt battery lists only Rivo Volt bikes, and a forced Nobin EV fit is refused. Local-48-18 can fit any brand. Changing RV-48-20's price shows on `/shop.php?id=101`. Deleting a stocked battery is refused.
+2. **#2** Register a customer and open My bikes. Add a bike; its fitting batteries are listed. The same plate again, or a plate another customer owns, is refused. A plate a shop recorded in a walk-in repair can be claimed only with the matching model. Removing a serviced bike keeps the shop's job and only unlinks it.
+3. **#6** Open Batteries in the top menu as a guest. Filter by brand, Local, voltage, capacity, chemistry or model number. Each result links to the verified shops that have it in stock. Signed in as the customer, "Fits my bike" shows only batteries that fit that bike. Another customer's bike ID is ignored.
 
 ## Before sharing the baseline
 

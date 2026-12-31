@@ -33,6 +33,10 @@ All paths start at the `public/` web root. Guests can browse the map, register a
 | `GET /local-batteries.php`, `POST /local-batteries.php` | #16 add an unbranded local battery model, local shops only |
 | `GET /admin-shops.php`, `POST /admin-shops.php` | #23 admin approves a pending shop as Official (with brand) or Local |
 | `GET /swap-rates.php`, `POST /swap-rates.php` | #25 admin adds a dated network swap fee |
+| `GET /admin-catalog.php`, `POST /admin-catalog.php` | #24 admin adds, renames and deletes brands and bike models |
+| `GET /admin-batteries.php?edit=<id>`, `POST /admin-batteries.php` | #24 admin adds and edits official batteries, sets fits for any battery, deletes unused ones |
+| `GET /bikes.php`, `POST /bikes.php` | #2 a customer adds, claims and removes bikes |
+| `GET /batteries.php` | #6 public battery browser. Optional `brand` (ID or `local`), `origin`, `q`, `voltage`, `capacity`, `chemistry` and, for a signed-in customer, `bike_id` |
 
 Use HTTP 303 for successful form redirects. Show validation errors in the HTML form. Return 403 for a bad CSRF token. The API always responds with `application/json; charset=utf-8`, including errors.
 
@@ -137,3 +141,11 @@ All forms use `csrf_token` and the one-time `form_once` token. Admin pages requi
 - **Battery swap (#21).** `action=swap` only. One transaction locks the shop and its swap offer, which must be available. It inserts `activity` (NULL customer, this handling shop), then `battery_swap` with `swapped_at` and the `effective_from` of the swap rate in force. The fee is read through that key. The schema stores no plate or battery for a swap, so stock does not change.
 - **Local battery models (#16).** Fields `model_number` (100), `voltage_v` and `capacity_ah` (positive, two decimals), `chemistry` (80), `list_price`, `warranty_months`, and optional `quantity_on_hand` with `low_stock_threshold`. Only verified Local shops may add. The model is inserted with a NULL brand and `origin_local_shop_id` set to the shop, so MySQL labels it Local. A model number already used by the same shop is refused, ignoring case. The optional stock row is written in the same transaction. Any local shop may stock the model, as before.
 - **Shop approval (#23).** Fields `shop_id`, `shop_type` (Official or Local) and `brand_id` (Official only; ignored for Local). Only pending shops change. Type and brand are fixed afterwards. An Official approval is refused if the shop already lists stock from another brand. One locked `UPDATE` sets status, type, brand and `verified_by_admin_id` from the session.
+
+## Catalog, bikes and battery browser (#24, #2, #6)
+
+- **Catalog (#24).** Admin only. Brand and bike model names are trimmed, at most 120 characters, and unique (any capitalisation; bike models per brand). A bike model's brand and a battery's brand are fixed once created. Official battery specs use the same checks as local models in #16. Price changes do not affect orders, because `order_item` stores its own price and warranty. Local models are edited by the shop that created them, but the admin sets their fits.
+- **Fits (#24).** `bike_model_id[]` replaces the battery's whole fit list in one transaction that locks the battery row. An official battery may fit only its own brand's bike models; a local battery may fit any.
+- **Deleting (#24).** Allowed only when nothing uses the row. A battery's or bike model's fit list is deleted with it. Foreign keys refuse anything still in use (error 1451 or 1217), the transaction rolls back and the page says the entry is in use.
+- **Bikes (#2).** Customer only. `bike_model_id` must exist; `plate_number` uses the plate rule from #18. A new plate is inserted with this owner. A plate with no owner, recorded by a shop in #19, is claimed only when the model matches. A plate owned by anyone else is refused without naming the owner. Removing deletes a bike with no history; if a job, order or request uses it, only the owner link is cleared.
+- **Battery browser (#6).** Read-only GET. Filter values outside the dropdown lists are ignored. Model number search escapes `%` and `_`. `bike_id` is used only if it belongs to the signed-in customer, and becomes an `EXISTS` check on `fits`. Stock links list verified shops with at least one unit.

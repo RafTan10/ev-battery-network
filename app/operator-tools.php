@@ -27,6 +27,12 @@ function showTime(?string $value): string
     return $value === null ? '' : date('j M Y, H:i', strtotime($value));
 }
 
+// "1 battery", "2 batteries".
+function countOf($count, string $one, string $many): string
+{
+    return (int) $count . ' ' . ((int) $count === 1 ? $one : $many);
+}
+
 // Format an exact DECIMAL string as BDT without converting it to a float.
 function bdt(?string $amount): string
 {
@@ -67,6 +73,35 @@ function decimalValue(string $value, int $wholeDigits): ?string
         return null;
     }
     return ((string) (int) $match[1]) . '.' . str_pad($match[2] ?? '', 2, '0');
+}
+
+// Read and check posted battery specs (#16 local models, #24 official catalog).
+// Decimal columns stay exact strings.
+function batterySpecInput(): array
+{
+    $number = trim(preg_replace('/\s+/u', ' ', postValue('model_number')));
+    if ($number === '' || mb_strlen($number, 'UTF-8') > 100) {
+        throw new InvalidArgumentException('Enter a model number of up to 100 characters.');
+    }
+    $chemistry = trim(preg_replace('/\s+/u', ' ', postValue('chemistry')));
+    if ($chemistry === '' || mb_strlen($chemistry, 'UTF-8') > 80) {
+        throw new InvalidArgumentException('Enter the chemistry, for example Lead-acid or Li-ion (up to 80 characters).');
+    }
+    $voltage = decimalValue(postValue('voltage_v'), 6);
+    $capacity = decimalValue(postValue('capacity_ah'), 7);
+    if ($voltage === null || $capacity === null || (float) $voltage <= 0 || (float) $capacity <= 0) {
+        throw new InvalidArgumentException('Voltage and capacity must be positive numbers with at most two decimals.');
+    }
+    $price = decimalValue(postValue('list_price'), 10);
+    if ($price === null) {
+        throw new InvalidArgumentException('Enter a list price from 0.00 to 9999999999.99.');
+    }
+    $warranty = postValue('warranty_months');
+    if (!ctype_digit($warranty) || (int) $warranty > 65535) {
+        throw new InvalidArgumentException('Enter the warranty in whole months (0 or more).');
+    }
+    return ['model_number' => $number, 'chemistry' => $chemistry, 'voltage_v' => $voltage,
+            'capacity_ah' => $capacity, 'list_price' => $price, 'warranty_months' => (int) $warranty];
 }
 
 // Same rule as the account forms: 01XXXXXXXXX, or +880 followed by 1XXXXXXXXX.

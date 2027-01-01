@@ -111,6 +111,10 @@ require __DIR__ . '/../app/includes/header.php';
             <?php if ($notOffered): ?>
                 <p>Not offered here: <?= h(implode(', ', $notOffered)) ?>.</p>
             <?php endif; ?>
+            <?php $repair = array_filter($offered, fn($row) => (int) $row['service_type_id'] === SERVICE_REPAIR && $row['is_available']); ?>
+            <?php if ($repair && ($_SESSION['role'] ?? null) === 'customer'): ?>
+                <p class="order-link"><a class="secondary" href="/bookings.php?shop=<?= (int) $shop['shop_id'] ?>">Book servicing or repair</a></p>
+            <?php endif; ?>
         </section>
     </div>
 

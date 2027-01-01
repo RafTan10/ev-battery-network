@@ -1,0 +1,10 @@
+/* #8 emergency request page and #20 emergency operator page. */
+.emergency .pin-map { height: 320px; margin: 12px 0; border: 1px solid var(--border); border-radius: 3px; background: #e8eef3; }
+.emergency .coordinates { max-width: 480px; }
+.emergency .button-row form { margin: 0; }
+.emergency .map-link { font-size: 14px; }
+@media (max-width: 560px) { .emergency .pin-map { height: 260px; } }
+.emergency .complete-form form { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.emergency .complete-form label { font-size: 14px; }
+.emergency .complete-form input, .emergency .complete-form select { width: 160px; min-height: 40px; margin-top: 4px; }
+.emergency label[hidden], .emergency [hidden] { display: none; }

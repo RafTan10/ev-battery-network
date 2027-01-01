@@ -75,11 +75,13 @@ function orderRows(array $orders): void
                 <?= $order['sale_completed_at'] ? ' · sold ' . h(showTime($order['sale_completed_at'])) : '' ?>
             </p>
             <?php renderOrderSteps($order); ?>
-            <p><?= $order['fulfillment_type'] === 'delivery'
+            <p><?= $order['emergency_request_id']
+                ? 'Emergency delivery to the location in <a href="/emergency.php">request #' . (int) $order['emergency_request_id'] . '</a>.'
+                : ($order['fulfillment_type'] === 'delivery'
                 ? 'Home delivery to: ' . h($order['delivery_address'])
-                : ($order['sales_channel'] === 'counter' ? 'Bought at the shop counter.' : 'Store pickup at the shop address above.') ?></p>
+                : ($order['sales_channel'] === 'counter' ? 'Bought at the shop counter.' : 'Store pickup at the shop address above.')) ?></p>
             <?php renderOrderItems($order, $items); ?>
-            <?php if ($order['order_status'] === 'pending'): ?>
+            <?php if ($order['order_status'] === 'pending' && !$order['emergency_request_id']): ?>
                 <form method="post" class="button-row">
                     <?= csrfField() ?><?= formOnceField() ?>
                     <input type="hidden" name="action" value="cancel">

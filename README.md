@@ -4,7 +4,7 @@ BRAC University · CSE370 Database Systems · Dhaka
 
 Feature 3 lists verified shops in Dhaka. Select a shop or its building marker to highlight both. Use my location requests browser permission. Pick on map lets you set a point without sharing your device location. Clear returns to the Dhaka overview.
 
-Use the search bar and filters (#4) to narrow the list and markers by shop name, area, available service, type and in-stock battery model. Register a customer or log in by phone (#1). Open Dashboard to see the tools for your role. Shop operators can edit their own profile and hours (#12) and manage battery inventory (#15). Each list row has a View details link to the public shop page (#5). Verified operators can also manage employees (#13), services and rates (#14), walk-in charging (#18) and walk-in servicing and repair jobs (#19) from the dashboard. They also get a low-stock alert (#30) and can record battery swaps (#21). Local shops can add their own unbranded battery models (#16). The admin approves pending shops and links official shops to a brand (#23), and sets the network-wide swap charge (#25). The admin also manages brands, bike models, the official battery catalog and which bikes each battery fits (#24). Customers add their bikes (#2), and anyone can browse batteries by brand, model, specs and origin, or by what fits their bike (#6). Customers order batteries from a shop page for pickup or delivery with a dummy cash, bKash or Nagad payment (#7) and track them (#9). Operators record counter sales (#17) and move online orders to ready, out for delivery, collected or delivered (#20). Stock goes down automatically when a sale completes (#27), and each sold battery shows its warranty end date (#29).
+Use the search bar and filters (#4) to narrow the list and markers by shop name, area, available service, type and in-stock battery model. Register a customer or log in by phone (#1). Open Dashboard to see the tools for your role. Shop operators can edit their own profile and hours (#12) and manage battery inventory (#15). Each list row has a View details link to the public shop page (#5). Verified operators can also manage employees (#13), services and rates (#14), walk-in charging (#18) and walk-in servicing and repair jobs (#19) from the dashboard. They also get a low-stock alert (#30) and can record battery swaps (#21). Local shops can add their own unbranded battery models (#16). The admin approves pending shops and links official shops to a brand (#23), and sets the network-wide swap charge (#25). The admin also manages brands, bike models, the official battery catalog and which bikes each battery fits (#24). Customers add their bikes (#2), and anyone can browse batteries by brand, model, specs and origin, or by what fits their bike (#6). Customers order batteries from a shop page for pickup or delivery with a dummy cash, bKash or Nagad payment (#7) and track them (#9). Operators record counter sales (#17) and move online orders to ready, out for delivery, collected or delivered (#20). Stock goes down automatically when a sale completes (#27), and each sold battery shows its warranty end date (#29). A stranded customer can send an emergency request for a battery delivery or a mechanic, sharing their location or dropping a pin on the map (#8). It goes to the three nearest suitable shops within 20 km (#28), and the first shop to accept handles it (#20).
 
 Read [the shared contracts](docs/contracts.md) before branching.
 
@@ -119,6 +119,8 @@ Open [the local site](http://127.0.0.1:8888/). Check the About dialog, resize th
 | `public/order.php`, `orders.php` | Customer ordering and order tracking (#7, #9) |
 | `public/shop-orders.php`, `counter-sale.php` | Operator order steps and counter sales (#20, #17) |
 | `app/includes/order-summary.php` | Shared order lines, warranty dates, totals and tracking steps |
+| `public/emergency.php`, `shop-emergencies.php` | Customer emergency requests and the operator's emergency queue (#8, #28, #20) |
+| `public/assets/js/emergency-map.js` | Location for a request: browser location, a Google Maps pin, or typed coordinates |
 | `app/includes/low-stock-alert.php` | Low-stock alert panel on the operator dashboard and inventory page (#30) |
 | `app/auth.php`, `app/profile.php` | Session, CSRF and access helpers, profile and hours validation |
 | `app/operator-tools.php` | Dhaka time, BDT formatting, input checks, one-time form tokens and the verified-shop lock used by #5 and the operator pages |
@@ -126,7 +128,7 @@ Open [the local site](http://127.0.0.1:8888/). Check the About dialog, resize th
 | `app/includes/` | Shared PHP header, navigation, About dialog and footer |
 | `app/config.php`, `config/example.php` | Read settings from your ignored `config/local.php` |
 | `app/db.php` | Call `db()` for one strict MySQLi connection per request |
-| `app/queries/` | Handwritten prepared SQL in PHP. Includes account, directory, shop profile, inventory, shop details, employee, service, charging, repair job, swap, swap charge, shop approval, local model, low-stock, catalog, bike, battery browsing and order queries |
+| `app/queries/` | Handwritten prepared SQL in PHP. Includes account, directory, shop profile, inventory, shop details, employee, service, charging, repair job, swap, swap charge, shop approval, local model, low-stock, catalog, bike, battery browsing, order and emergency queries |
 | `database/schema.sql`, `database/seed.sql` | Original schema and one-time fictional data |
 | `scripts/check.php` | CLI connectivity and seed checks |
 | `scripts/dev-bike-models.php` | Optional, repeatable fictional bike models for local repair tests |
@@ -196,6 +198,15 @@ Payments are a dummy: cash, bKash and Nagad are labels only. A payment is saved 
 4. **#27** Delivering lowers RV-48-20 at shop 101 from 8 to 6 and settles the payment. If stock is too low at that moment, the whole step is refused and nothing changes. A shop that sells its last unit disappears from the map's battery filter.
 5. **#17** As operator 14, open Counter sale and sell 3 x Local-48-18. Stock drops at once and the payment is settled. Enter a customer's phone to add the sale to their orders; a phone with no customer account is refused.
 6. **#29** After a sale completes, each line shows "Until <date>": the sale date plus the battery's warranty months (18 months for RV-48-20).
+
+## Test emergency requests
+
+With a Maps key in `config/local.php`, the request page shows a Google map to drop a pin. Without a key, use **Use my location** or type coordinates; everything else works the same.
+
+1. **#8** As a customer, open Emergency help. Choose Battery delivery and RV-48-20, then share a location near Mirpur (for example latitude 23.808, longitude 90.366) and send. A request far from Dhaka (22.3569, 91.7832) is refused and nothing is saved.
+2. **#28** The first request goes to Rivo Volt Mirpur, Green Spoke Battery Works and Lake Bend Charging, the three nearest shops with RV-48-20 in stock and delivery available. North Loop is skipped because its RV-48-20 stock is 0, and Rivo Volt Dhanmondi because its delivery is off. A mechanic visit for a Nobin EV bike goes only to shops offering Mechanic visit, and never to another brand's official shop.
+3. **#20** As operator 11, open Emergency requests and accept. Operator 14 can no longer accept it. Mark it out for delivery, then delivered with a payment method. RV-48-20 stock at shop 101 drops by one, the linked sale shows in My orders with its warranty date, and the payment is settled.
+4. Decline a request as every routed shop; the customer then sees **Send to more shops**, which asks the next nearest suitable shops. Customers can cancel only until a shop accepts.
 
 ## Before sharing the baseline
 

@@ -41,6 +41,8 @@ All paths start at the `public/` web root. Guests can browse the map, register a
 | `GET /orders.php`, `GET /orders.php?id=<id>`, `POST /orders.php` | #9 customer order list, tracking detail and cancelling a pending order |
 | `GET /shop-orders.php`, `GET /shop-orders.php?id=<id>`, `POST /shop-orders.php` | #20 operator order list, detail and status steps |
 | `GET /counter-sale.php`, `POST /counter-sale.php` | #17 operator records a walk-in battery sale |
+| `GET /emergency.php`, `POST /emergency.php` | #8 customer sends, reroutes or cancels an emergency request |
+| `GET /shop-emergencies.php`, `POST /shop-emergencies.php` | #20 operator accepts, declines, dispatches and completes routed requests |
 
 Use HTTP 303 for successful form redirects. Show validation errors in the HTML form. Return 403 for a bad CSRF token. The API always responds with `application/json; charset=utf-8`, including errors.
 
@@ -164,3 +166,10 @@ All forms use `csrf_token` and the one-time `form_once` token. Admin pages requi
 - **Counter sale (#17).** Operator only. One transaction writes `battery_order` (`counter`, `pickup`, `completed`), the lines, the stock decrease and a `settled` payment. Optional `customer_phone` must match a customer account; blank means a walk-in with no customer.
 - **Warranty (#29).** Read from the `order_item_warranty` view: `DATE(sale_completed_at) + warranty_months_applied` months. Empty until the sale completes.
 - **Tracking (#9).** Customers see only their own orders, including counter sales linked by phone. Operators see only their shop's.
+
+## Emergency requests (#8, #28, #20)
+
+- **Request (#8).** Customer only. `request_type` is `battery_delivery` (needs `battery_model_id`) or `mechanic_visit` (needs `bike_model_id`). `latitude` and `longitude` are decimals within range, from the browser's location, a Google Maps pin or typing. One transaction writes `activity` (customer, no handling shop), `emergency_request` (`pending`) and the routes. If no shop qualifies, nothing is saved.
+- **Routing (#28).** Up to 3 verified shops within 20 km by `ST_Distance_Sphere`, nearest first, not asked before. Battery delivery: Battery delivery offer available with a rate, and the battery in stock. Mechanic visit: Mechanic visit offer available, and an official shop only when the bike model is its brand. Each becomes a `routed_to` row with `routed`. When every route is declined, the customer may reroute to the next nearest suitable shops.
+- **Accepting (#20).** Only a routed shop, only while the request is pending and its route is `routed`. The shop, offer and (for a battery) stock are checked again. One transaction sets the route to `accepted`, `activity.handling_shop_id` and the request to `accepted`. The `UNIQUE (accepted_request_id)` key refuses a second acceptance. A battery request also gets its linked `battery_order` (`online`, `delivery`, `emergency_request_id` set, no address) with one unit and the shop's delivery fee copied.
+- **Steps.** Battery: accepted → out_for_delivery → delivered; the linked sale moves with it, and delivering lowers stock and records a settled payment on the sale. Mechanic: accepted → dispatched → completed, with a `charge` (prefilled with the shop's mechanic rate) recorded as a settled payment on the request. Accepted requests may be cancelled by the shop; pending ones by the customer. Linked sales cannot be moved on the normal orders page.

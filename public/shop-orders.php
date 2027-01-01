@@ -66,7 +66,7 @@ function shopOrderRows(array $orders): void
             <li class="work-item">
                 <div class="work-head">
                     <strong><a href="/shop-orders.php?id=<?= (int) $o['activity_id'] ?>">Order #<?= (int) $o['activity_id'] ?></a></strong>
-                    <span><?= $o['sales_channel'] === 'counter' ? 'Counter sale' : ($o['fulfillment_type'] === 'delivery' ? 'Delivery' : 'Pickup') ?></span>
+                    <span><?= $o['sales_channel'] === 'counter' ? 'Counter sale' : ($o['emergency_request_id'] ? 'Emergency delivery' : ($o['fulfillment_type'] === 'delivery' ? 'Delivery' : 'Pickup')) ?></span>
                     <span class="status <?= orderStatusClass($o['order_status']) ?>"><?= h(orderStatusLabel($o['order_status'])) ?></span>
                 </div>
                 <p class="work-meta"><?= h($o['items']) ?> · <?= h(bdt($o['total_amount'])) ?> · <?= h(showTime($o['created_at'])) ?><?= $o['customer_phone'] ? ' · customer ' . h($o['customer_phone']) : ' · walk-in' ?></p>
@@ -91,9 +91,11 @@ function shopOrderRows(array $orders): void
                 <h2 id="detail-title">Order #<?= (int) $order['activity_id'] ?> · <span class="status <?= orderStatusClass($order['order_status']) ?>"><?= h(orderStatusLabel($order['order_status'])) ?></span></h2>
                 <p class="work-meta">Placed <?= h(showTime($order['created_at'])) ?><?= $order['customer_phone'] ? ' · customer ' . h($order['customer_phone']) : ' · walk-in' ?><?= $order['sale_completed_at'] ? ' · sold ' . h(showTime($order['sale_completed_at'])) : '' ?></p>
                 <?php renderOrderSteps($order); ?>
-                <?php if ($order['fulfillment_type'] === 'delivery'): ?><p><strong>Deliver to:</strong> <?= h($order['delivery_address']) ?></p><?php endif; ?>
+                <?php if ($order['fulfillment_type'] === 'delivery' && !$order['emergency_request_id']): ?><p><strong>Deliver to:</strong> <?= h($order['delivery_address']) ?></p><?php endif; ?>
                 <?php renderOrderItems($order, $items); ?>
-                <?php if ($order['sales_channel'] === 'online' && ($buttons = nextActions($order))): ?>
+                <?php if ($order['emergency_request_id']): ?>
+                    <p class="notice">Emergency delivery for request #<?= (int) $order['emergency_request_id'] ?>. Update it on the <a href="/shop-emergencies.php">Emergency requests</a> page.</p>
+                <?php elseif ($order['sales_channel'] === 'online' && ($buttons = nextActions($order))): ?>
                     <div class="button-row">
                         <?php foreach ($buttons as $action => $label): ?>
                             <form method="post">

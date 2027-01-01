@@ -76,7 +76,7 @@ try {
     $finished = $verified ? shopJobs($shopId, true) : [];
     $offer = null;
     foreach ($verified ? serviceCatalogForShop($shopId) : [] as $service) {
-        if ((int) $service['service_type_id'] === SERVICE_REPAIR) $offer = $service;
+        if ((int) $service['service_type_id'] === SERVICE_REPAIR && $service['is_available'] !== null) $offer = $service;
     }
 } catch (Throwable $exception) {
     http_response_code(503);

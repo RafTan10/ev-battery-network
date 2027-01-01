@@ -51,6 +51,7 @@ try {
 }
 $pageTitle = 'Battery inventory';
 $activePage = 'operator';
+$pageStyles = ['/assets/css/low-stock.css'];
 require __DIR__ . '/../app/includes/header.php';
 ?>
 <main id="main" class="workspace">
@@ -58,6 +59,7 @@ require __DIR__ . '/../app/includes/header.php';
     <h1>Battery inventory</h1>
     <p class="muted"><?= h($shop['shop_name']) ?> · <?= h($shop['shop_type'] ?? 'Pending') ?></p>
     <?php if ($error): ?><p class="error" role="alert"><?= h($error) ?></p><?php endif; ?>
+    <?php require __DIR__ . '/../app/includes/low-stock-alert.php'; ?>
     <?php if (!empty($_SESSION['stock_saved'])): unset($_SESSION['stock_saved']); ?>
         <p class="success" role="status">Inventory saved.</p>
     <?php endif; ?>

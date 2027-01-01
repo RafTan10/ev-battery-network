@@ -1,0 +1,7 @@
+/* #30 low-stock alert on the operator dashboard and inventory page. */
+.low-stock { border-color: #e7c56d; background: #fffaf0; }
+.low-stock h2 { margin: 0 0 8px; color: #6b4a00; font-size: 17px; }
+.low-stock ul { margin: 0 0 10px; padding-left: 20px; font-size: 15px; }
+.low-stock li + li { margin-top: 4px; }
+.low-stock .out { color: #a93a23; font-weight: bold; }
+.low-stock a { color: var(--blue); font-size: 14px; font-weight: bold; }

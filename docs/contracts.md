@@ -29,6 +29,10 @@ All paths start at the `public/` web root. Guests can browse the map, register a
 | `GET /services.php`, `POST /services.php` | #14 catalog with this shop's offers, rates and availability |
 | `GET /charging.php`, `POST /charging.php` | #18 start, list and finish walk-in charging sessions |
 | `GET /jobs.php`, `POST /jobs.php` | #19 open, update and complete walk-in servicing and repair jobs |
+| `GET /swaps.php`, `POST /swaps.php` | #21 record a walk-in battery swap and list recent swaps |
+| `GET /local-batteries.php`, `POST /local-batteries.php` | #16 add an unbranded local battery model, local shops only |
+| `GET /admin-shops.php`, `POST /admin-shops.php` | #23 admin approves a pending shop as Official (with brand) or Local |
+| `GET /swap-rates.php`, `POST /swap-rates.php` | #25 admin adds a dated network swap fee |
 
 Use HTTP 303 for successful form redirects. Show validation errors in the HTML form. Return 403 for a bad CSRF token. The API always responds with `application/json; charset=utf-8`, including errors.
 
@@ -123,3 +127,13 @@ All four pages use the `shop_operator` role, `csrf_token` and a one-time `form_o
 - **Repair jobs (#19).** `open` takes `plate_number`, `bike_model_id`, `problem_description` (required, at most 2000 characters), optional `work_notes` (4000) and optional `cost`. It needs an available Servicing and repair offer. An official shop accepts only bike models of its represented brand. An existing plate reuses its bike only when the model matches. A new plate creates a bike with a NULL owner. One transaction writes the bike if needed, then `activity` and `service_job` with status `open`. `save` and `complete` take `activity_id`, `work_notes` and `cost`. Only open jobs at this shop change. Completion requires a cost. Booked and cancelled jobs are shown read-only.
 
 PHP reads the current time in Asia/Dhaka and binds it to SQL, so the MySQL server time zone does not affect created, start, end or swap-rate times.
+
+## Admin, swap and local battery features (#16, #21, #23, #25, #30)
+
+All forms use `csrf_token` and the one-time `form_once` token. Admin pages require the `admin` role. Operator pages require a verified shop resolved from the session.
+
+- **Low stock (#30).** Reads the `low_stock` view (`quantity_on_hand <= low_stock_threshold`) for the operator's verified shop. Shown on the dashboard and the inventory page. No data is written.
+- **Swap charge (#25).** `flat_fee` (DECIMAL 12,2, nonnegative) and an optional `effective_from` (`YYYY-MM-DDTHH:MM`, Dhaka time, blank for now). Start times in the past are refused so recorded swaps keep their fee. Existing rows are never changed. A duplicate start time is refused.
+- **Battery swap (#21).** `action=swap` only. One transaction locks the shop and its swap offer, which must be available. It inserts `activity` (NULL customer, this handling shop), then `battery_swap` with `swapped_at` and the `effective_from` of the swap rate in force. The fee is read through that key. The schema stores no plate or battery for a swap, so stock does not change.
+- **Local battery models (#16).** Fields `model_number` (100), `voltage_v` and `capacity_ah` (positive, two decimals), `chemistry` (80), `list_price`, `warranty_months`, and optional `quantity_on_hand` with `low_stock_threshold`. Only verified Local shops may add. The model is inserted with a NULL brand and `origin_local_shop_id` set to the shop, so MySQL labels it Local. A model number already used by the same shop is refused, ignoring case. The optional stock row is written in the same transaction. Any local shop may stock the model, as before.
+- **Shop approval (#23).** Fields `shop_id`, `shop_type` (Official or Local) and `brand_id` (Official only; ignored for Local). Only pending shops change. Type and brand are fixed afterwards. An Official approval is refused if the shop already lists stock from another brand. One locked `UPDATE` sets status, type, brand and `verified_by_admin_id` from the session.

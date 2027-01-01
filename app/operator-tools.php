@@ -58,6 +58,17 @@ function moneyValue(string $value): ?string
     return ((string) (int) $match[1]) . '.' . str_pad($match[2] ?? '', 2, '0');
 }
 
+// A nonnegative decimal with at most $wholeDigits digits before the point and
+// two after, matching DECIMAL(n,2) columns. Returned as an exact string.
+function decimalValue(string $value, int $wholeDigits): ?string
+{
+    $value = trim($value);
+    if (!preg_match('/^([0-9]{1,' . $wholeDigits . '})(?:\.([0-9]{1,2}))?$/D', $value, $match)) {
+        return null;
+    }
+    return ((string) (int) $match[1]) . '.' . str_pad($match[2] ?? '', 2, '0');
+}
+
 // Same rule as the account forms: 01XXXXXXXXX, or +880 followed by 1XXXXXXXXX.
 function normalizePhone(string $phone): ?string
 {

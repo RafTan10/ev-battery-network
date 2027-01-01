@@ -22,6 +22,7 @@ require __DIR__ . '/../app/includes/header.php';
                 <p>Choose a location to see verified shops in order of distance.</p>
                 <a class="secondary" href="/bikes.php">My bikes</a>
                 <a class="secondary" href="/batteries.php">Browse batteries</a>
+                <a class="secondary" href="/orders.php">My orders</a>
             <?php elseif ($role === 'shop_operator'): ?>
                 <h2>My shop</h2>
                 <p>Manage shop information, opening hours, stock, staff, services and walk-in work.</p>
@@ -33,6 +34,8 @@ require __DIR__ . '/../app/includes/header.php';
                 <a class="secondary" href="/jobs.php">Service jobs</a>
                 <a class="secondary" href="/swaps.php">Battery swaps</a>
                 <a class="secondary" href="/local-batteries.php">Local batteries</a>
+                <a class="secondary" href="/shop-orders.php">Battery orders</a>
+                <a class="secondary" href="/counter-sale.php">Counter sale</a>
             <?php else: ?>
                 <h2>Network directory</h2>
                 <p>Review the public map, approve new shops, manage the catalog and set the network swap charge.</p>

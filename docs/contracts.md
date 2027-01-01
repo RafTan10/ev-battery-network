@@ -37,6 +37,10 @@ All paths start at the `public/` web root. Guests can browse the map, register a
 | `GET /admin-batteries.php?edit=<id>`, `POST /admin-batteries.php` | #24 admin adds and edits official batteries, sets fits for any battery, deletes unused ones |
 | `GET /bikes.php`, `POST /bikes.php` | #2 a customer adds, claims and removes bikes |
 | `GET /batteries.php` | #6 public battery browser. Optional `brand` (ID or `local`), `origin`, `q`, `voltage`, `capacity`, `chemistry` and, for a signed-in customer, `bike_id` |
+| `GET /order.php?shop=<id>`, `POST /order.php?shop=<id>` | #7 customer places an online order at one verified shop |
+| `GET /orders.php`, `GET /orders.php?id=<id>`, `POST /orders.php` | #9 customer order list, tracking detail and cancelling a pending order |
+| `GET /shop-orders.php`, `GET /shop-orders.php?id=<id>`, `POST /shop-orders.php` | #20 operator order list, detail and status steps |
+| `GET /counter-sale.php`, `POST /counter-sale.php` | #17 operator records a walk-in battery sale |
 
 Use HTTP 303 for successful form redirects. Show validation errors in the HTML form. Return 403 for a bad CSRF token. The API always responds with `application/json; charset=utf-8`, including errors.
 
@@ -149,3 +153,14 @@ All forms use `csrf_token` and the one-time `form_once` token. Admin pages requi
 - **Deleting (#24).** Allowed only when nothing uses the row. A battery's or bike model's fit list is deleted with it. Foreign keys refuse anything still in use (error 1451 or 1217), the transaction rolls back and the page says the entry is in use.
 - **Bikes (#2).** Customer only. `bike_model_id` must exist; `plate_number` uses the plate rule from #18. A new plate is inserted with this owner. A plate with no owner, recorded by a shop in #19, is claimed only when the model matches. A plate owned by anyone else is refused without naming the owner. Removing deletes a bike with no history; if a job, order or request uses it, only the owner link is cleared.
 - **Battery browser (#6).** Read-only GET. Filter values outside the dropdown lists are ignored. Model number search escapes `%` and `_`. `bike_id` is used only if it belongs to the signed-in customer, and becomes an `EXISTS` check on `fits`. Stock links list verified shops with at least one unit.
+
+## Sales and delivery (#7, #9, #17, #20, #27, #29)
+
+- **Order lines.** `qty[<battery_model_id>]` with whole numbers 0 to 99; at least one line. Each line must be stocked at the shop with enough units. `order_item` copies `list_price` to `unit_price` and `warranty_months` to `warranty_months_applied`, so later catalog edits never change an order.
+- **Online order (#7).** Customer only, verified shop only. `fulfillment_type` is `pickup` (fee 0) or `delivery`, which needs the shop's available Battery delivery offer; its rate is copied to `delivery_fee_charged`. Delivery needs `delivery_address` (up to 255 characters). One transaction writes `activity` (customer, handling shop), `battery_order` (`online`, `pending`), the lines and a `payment` (`pending`, amount from the `order_total` view). Stock is not reserved.
+- **Payment.** A dummy with no external service. `payment_method` is `cash`, `bKash` or `Nagad`. The payment becomes `settled` when the sale completes and `failed` when the order is cancelled.
+- **Status steps (#20).** pending → accepted; accepted → ready (pickup) or out_for_delivery (delivery); ready → collected; out_for_delivery → delivered; pending or accepted → cancelled. Each step locks the shop and the order, and checks the current status and fulfillment type. Customers may cancel only while pending.
+- **Completing a sale (#27).** Collected, delivered and counter sales run `UPDATE stocks SET quantity_on_hand = quantity_on_hand - ? WHERE ... AND quantity_on_hand >= ?` for each line. If any line changes no row, the whole transaction rolls back. `sale_completed_at` is set in the same transaction, as the schema's CHECK requires.
+- **Counter sale (#17).** Operator only. One transaction writes `battery_order` (`counter`, `pickup`, `completed`), the lines, the stock decrease and a `settled` payment. Optional `customer_phone` must match a customer account; blank means a walk-in with no customer.
+- **Warranty (#29).** Read from the `order_item_warranty` view: `DATE(sale_completed_at) + warranty_months_applied` months. Empty until the sale completes.
+- **Tracking (#9).** Customers see only their own orders, including counter sales linked by phone. Operators see only their shop's.

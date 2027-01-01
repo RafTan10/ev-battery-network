@@ -116,6 +116,15 @@ require __DIR__ . '/../app/includes/header.php';
 
     <section class="panel" aria-labelledby="stock-title">
         <h2 id="stock-title">Batteries in stock</h2>
+        <?php if ($stock): ?>
+            <p class="order-link">
+                <?php if (($_SESSION['role'] ?? null) === 'customer'): ?>
+                    <a class="primary" href="/order.php?shop=<?= (int) $shop['shop_id'] ?>">Order batteries from this shop</a>
+                <?php elseif (!isset($_SESSION['user_id'])): ?>
+                    <a href="/login.php">Log in as a customer</a> to order for pickup or delivery.
+                <?php endif; ?>
+            </p>
+        <?php endif; ?>
         <?php if (!$stock): ?>
             <p>This shop has not listed any batteries yet.</p>
         <?php else: ?>

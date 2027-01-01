@@ -4,6 +4,7 @@ declare(strict_types=1);
 // Shared helpers for shop details (#5) and the operator pages (#13, #14, #18, #19).
 // Load after app/auth.php so that the session is already started.
 
+const SERVICE_DELIVERY = 1;
 const SERVICE_CHARGING = 2;
 const SERVICE_REPAIR = 3;
 const SERVICE_SWAP = 4;
@@ -103,6 +104,29 @@ function batterySpecInput(): array
     return ['model_number' => $number, 'chemistry' => $chemistry, 'voltage_v' => $voltage,
             'capacity_ah' => $capacity, 'list_price' => $price, 'warranty_months' => (int) $warranty];
 }
+
+// Order lines posted as qty[<battery_model_id>] = <units>. Blank or 0 lines
+// are skipped. Returns [battery_model_id => units], at least one line.
+function orderLinesInput(): array
+{
+    $posted = $_POST['qty'] ?? [];
+    $lines = [];
+    foreach (is_array($posted) ? $posted : [] as $modelId => $units) {
+        $units = is_string($units) ? trim($units) : '';
+        if ($units === '' || $units === '0') continue;
+        $id = positiveId((string) $modelId);
+        if ($id === null || !ctype_digit($units) || (int) $units > 99) {
+            throw new InvalidArgumentException('Enter whole numbers from 0 to 99 for each battery.');
+        }
+        $lines[$id] = (int) $units;
+    }
+    if (!$lines) {
+        throw new InvalidArgumentException('Choose at least one battery.');
+    }
+    return $lines;
+}
+
+const PAYMENT_METHODS = ['cash' => 'Cash', 'bKash' => 'bKash (dummy)', 'Nagad' => 'Nagad (dummy)'];
 
 // Same rule as the account forms: 01XXXXXXXXX, or +880 followed by 1XXXXXXXXX.
 function normalizePhone(string $phone): ?string

@@ -1,0 +1,17 @@
+/* #7, #9, #17, #20 order pages. */
+.ops .order-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 14px 0; counter-reset: step; }
+.ops .order-steps li { counter-increment: step; padding: 6px 12px 6px 8px; border-radius: 3px; font-size: 14px; background: #eef2f5; color: #4c5d6d; }
+.ops .order-steps li::before { content: counter(step) ". "; font-weight: bold; }
+.ops .order-steps li.done { background: #e1f5eb; color: #155d42; }
+.ops .order-steps li.current { background: #175c9f; color: white; font-weight: bold; }
+.ops .order-cancelled { padding: 10px 14px; background: #fff0ed; color: #982a18; }
+.ops .order-totals { display: grid; grid-template-columns: max-content auto; gap: 6px 16px; margin: 14px 0; font-size: 15px; }
+.ops .order-totals dt { font-weight: bold; }
+.ops .order-totals dd { margin: 0; }
+.ops form.panel h2 { margin: 18px 0 8px; font-size: 17px; }
+.ops form.panel h2:first-of-type { margin-top: 0; }
+.ops .choice-row { display: flex; flex-wrap: wrap; gap: 10px 24px; border: 0; padding: 0; margin: 0 0 10px; }
+.ops .choice-row label { display: flex; align-items: center; gap: 8px; font-weight: normal; }
+.ops .choice-row input { width: auto; min-height: 0; margin: 0; }
+.ops input.qty { width: 90px; min-height: 38px; padding: 7px 9px; margin: 0; }
+.ops .button-row form { margin: 0; }

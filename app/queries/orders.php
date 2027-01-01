@@ -201,12 +201,15 @@ function lockShopOrder(mysqli $db, int $orderId, int $shopId): array
     $stmt = $db->prepare("SELECT o.order_status, o.fulfillment_type FROM battery_order o
                           JOIN activity a ON a.activity_id = o.activity_id
                           WHERE o.activity_id = ? AND a.handling_shop_id = ? AND o.sales_channel = 'online'
+                            AND o.emergency_request_id IS NULL
                           FOR UPDATE");
     $stmt->bind_param('ii', $orderId, $shopId);
     $stmt->execute();
     $order = $stmt->get_result()->fetch_assoc();
     if (!$order) {
-        throw new InvalidArgumentException('That order does not belong to your shop.');
+        // Emergency deliveries move only through the emergency page, so the
+        // request and its linked sale always change together.
+        throw new InvalidArgumentException('That order does not belong to your shop, or it is an emergency delivery handled on the Emergency requests page.');
     }
     return $order;
 }
@@ -265,7 +268,8 @@ function cancelOwnOrder(int $customerId, int $orderId, DateTimeImmutable $now): 
     $db->begin_transaction();
     try {
         $stmt = $db->prepare("SELECT o.order_status FROM battery_order o JOIN activity a ON a.activity_id = o.activity_id
-                              WHERE o.activity_id = ? AND a.customer_id = ? AND o.sales_channel = 'online' FOR UPDATE");
+                              WHERE o.activity_id = ? AND a.customer_id = ? AND o.sales_channel = 'online'
+                                AND o.emergency_request_id IS NULL FOR UPDATE");
         $stmt->bind_param('ii', $orderId, $customerId);
         $stmt->execute();
         $order = $stmt->get_result()->fetch_assoc();
@@ -292,6 +296,7 @@ function orderList(string $scope, int $id, array $statuses, int $limit = 30): ar
     $column = $scope === 'customer' ? 'a.customer_id' : 'a.handling_shop_id';
     $marks = implode(',', array_fill(0, count($statuses), '?'));
     $stmt = db()->prepare("SELECT o.activity_id, o.sales_channel, o.fulfillment_type, o.order_status, o.delivery_address,
+                                  o.emergency_request_id,
                                   o.delivery_fee_charged, o.sale_completed_at, a.created_at, s.shop_name,
                                   t.total_amount, p.payment_method, p.payment_status, u.phone_number AS customer_phone,
                                   (SELECT GROUP_CONCAT(CONCAT(i.quantity, ' x ', m.model_number) ORDER BY i.line_no SEPARATOR ', ')
@@ -316,6 +321,7 @@ function orderDetail(string $scope, int $id, int $orderId): ?array
 {
     $column = $scope === 'customer' ? 'a.customer_id' : 'a.handling_shop_id';
     $stmt = db()->prepare("SELECT o.activity_id, o.sales_channel, o.fulfillment_type, o.order_status, o.delivery_address,
+                                  o.emergency_request_id,
                                   o.delivery_fee_charged, o.sale_completed_at, a.created_at, s.shop_id, s.shop_name,
                                   s.street_address, s.area, t.total_amount, p.payment_method, p.payment_status,
                                   u.phone_number AS customer_phone

@@ -40,3 +40,5 @@
     .shop-details .stock-table td:last-child { text-align: right; }
     .shop-details .unit-word { display: inline; }
 }
+.shop-details .order-link { margin: 0 0 14px; }
+.shop-details .order-link .primary { display: inline-block; }

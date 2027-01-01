@@ -4,7 +4,7 @@ BRAC University · CSE370 Database Systems · Dhaka
 
 Feature 3 lists verified shops in Dhaka. Select a shop or its building marker to highlight both. Use my location requests browser permission. Pick on map lets you set a point without sharing your device location. Clear returns to the Dhaka overview.
 
-Use the search bar and filters (#4) to narrow the list and markers by shop name, area, available service, type and in-stock battery model. Register a customer or log in by phone (#1). Open Dashboard to see the tools for your role. Shop operators can edit their own profile and hours (#12) and manage battery inventory (#15). Each list row has a View details link to the public shop page (#5). Verified operators can also manage employees (#13), services and rates (#14), walk-in charging (#18) and walk-in servicing and repair jobs (#19) from the dashboard. They also get a low-stock alert (#30) and can record battery swaps (#21). Local shops can add their own unbranded battery models (#16). The admin approves pending shops and links official shops to a brand (#23), and sets the network-wide swap charge (#25). The admin also manages brands, bike models, the official battery catalog and which bikes each battery fits (#24). Customers add their bikes (#2), and anyone can browse batteries by brand, model, specs and origin, or by what fits their bike (#6).
+Use the search bar and filters (#4) to narrow the list and markers by shop name, area, available service, type and in-stock battery model. Register a customer or log in by phone (#1). Open Dashboard to see the tools for your role. Shop operators can edit their own profile and hours (#12) and manage battery inventory (#15). Each list row has a View details link to the public shop page (#5). Verified operators can also manage employees (#13), services and rates (#14), walk-in charging (#18) and walk-in servicing and repair jobs (#19) from the dashboard. They also get a low-stock alert (#30) and can record battery swaps (#21). Local shops can add their own unbranded battery models (#16). The admin approves pending shops and links official shops to a brand (#23), and sets the network-wide swap charge (#25). The admin also manages brands, bike models, the official battery catalog and which bikes each battery fits (#24). Customers add their bikes (#2), and anyone can browse batteries by brand, model, specs and origin, or by what fits their bike (#6). Customers order batteries from a shop page for pickup or delivery with a dummy cash, bKash or Nagad payment (#7) and track them (#9). Operators record counter sales (#17) and move online orders to ready, out for delivery, collected or delivered (#20). Stock goes down automatically when a sale completes (#27), and each sold battery shows its warranty end date (#29).
 
 Read [the shared contracts](docs/contracts.md) before branching.
 
@@ -116,6 +116,9 @@ Open [the local site](http://127.0.0.1:8888/). Check the About dialog, resize th
 | `public/admin-shops.php`, `swap-rates.php` | Admin shop approval and swap charge (#23, #25) |
 | `public/admin-catalog.php`, `admin-batteries.php` | Admin brands, bike models, battery catalog and fits (#24) |
 | `public/bikes.php`, `batteries.php` | Customer bikes (#2) and the public battery browser (#6) |
+| `public/order.php`, `orders.php` | Customer ordering and order tracking (#7, #9) |
+| `public/shop-orders.php`, `counter-sale.php` | Operator order steps and counter sales (#20, #17) |
+| `app/includes/order-summary.php` | Shared order lines, warranty dates, totals and tracking steps |
 | `app/includes/low-stock-alert.php` | Low-stock alert panel on the operator dashboard and inventory page (#30) |
 | `app/auth.php`, `app/profile.php` | Session, CSRF and access helpers, profile and hours validation |
 | `app/operator-tools.php` | Dhaka time, BDT formatting, input checks, one-time form tokens and the verified-shop lock used by #5 and the operator pages |
@@ -123,7 +126,7 @@ Open [the local site](http://127.0.0.1:8888/). Check the About dialog, resize th
 | `app/includes/` | Shared PHP header, navigation, About dialog and footer |
 | `app/config.php`, `config/example.php` | Read settings from your ignored `config/local.php` |
 | `app/db.php` | Call `db()` for one strict MySQLi connection per request |
-| `app/queries/` | Handwritten prepared SQL in PHP. Includes account, directory, shop profile, inventory, shop details, employee, service, charging, repair job, swap, swap charge, shop approval, local model, low-stock, catalog, bike and battery browsing queries |
+| `app/queries/` | Handwritten prepared SQL in PHP. Includes account, directory, shop profile, inventory, shop details, employee, service, charging, repair job, swap, swap charge, shop approval, local model, low-stock, catalog, bike, battery browsing and order queries |
 | `database/schema.sql`, `database/seed.sql` | Original schema and one-time fictional data |
 | `scripts/check.php` | CLI connectivity and seed checks |
 | `scripts/dev-bike-models.php` | Optional, repeatable fictional bike models for local repair tests |
@@ -182,6 +185,17 @@ The seed has no fit data, so set it up through #24 first. Run `php scripts/dev-b
 1. **#24** As the admin, open Brands and bike models. Add a brand and a bike model. A duplicate name (any capitalisation) is refused. Deleting Rivo Volt is refused because it is in use; a new unused brand can be deleted. On Battery catalog, add an official battery, then tick the bike models it fits. A Rivo Volt battery lists only Rivo Volt bikes, and a forced Nobin EV fit is refused. Local-48-18 can fit any brand. Changing RV-48-20's price shows on `/shop.php?id=101`. Deleting a stocked battery is refused.
 2. **#2** Register a customer and open My bikes. Add a bike; its fitting batteries are listed. The same plate again, or a plate another customer owns, is refused. A plate a shop recorded in a walk-in repair can be claimed only with the matching model. Removing a serviced bike keeps the shop's job and only unlinks it.
 3. **#6** Open Batteries in the top menu as a guest. Filter by brand, Local, voltage, capacity, chemistry or model number. Each result links to the verified shops that have it in stock. Signed in as the customer, "Fits my bike" shows only batteries that fit that bike. Another customer's bike ID is ignored.
+
+## Test sales and delivery
+
+Payments are a dummy: cash, bKash and Nagad are labels only. A payment is saved as pending when ordering, settled when the battery is collected or delivered, and failed if the order is cancelled.
+
+1. **#7** As a customer, open `/shop.php?id=101` and press Order batteries. Too many units, no battery, or delivery without an address are refused. Order 2 x RV-48-20 for home delivery with bKash. The total includes the shop's BDT 120.00 delivery fee, and shop stock does not change yet.
+2. **#9** My orders shows the order with its steps. Another customer gets 404 for it. A pending order can be cancelled by the customer; once accepted it cannot.
+3. **#20** As operator 11, open Battery orders, accept the order, mark it out for delivery, then delivered. Steps that do not fit (ready for a delivery order, delivered before dispatch, cancelling once out for delivery) are refused. Another shop gets 404.
+4. **#27** Delivering lowers RV-48-20 at shop 101 from 8 to 6 and settles the payment. If stock is too low at that moment, the whole step is refused and nothing changes. A shop that sells its last unit disappears from the map's battery filter.
+5. **#17** As operator 14, open Counter sale and sell 3 x Local-48-18. Stock drops at once and the payment is settled. Enter a customer's phone to add the sale to their orders; a phone with no customer account is refused.
+6. **#29** After a sale completes, each line shows "Until <date>": the sale date plus the battery's warranty months (18 months for RV-48-20).
 
 ## Before sharing the baseline
 

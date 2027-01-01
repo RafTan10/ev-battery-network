@@ -20,6 +20,8 @@ require __DIR__ . '/../app/includes/header.php';
             <?php if ($role === 'customer'): ?>
                 <h2>Find a nearby shop</h2>
                 <p>Choose a location to see verified shops in order of distance.</p>
+                <a class="secondary" href="/bikes.php">My bikes</a>
+                <a class="secondary" href="/batteries.php">Browse batteries</a>
             <?php elseif ($role === 'shop_operator'): ?>
                 <h2>My shop</h2>
                 <p>Manage shop information, opening hours, stock, staff, services and walk-in work.</p>
@@ -33,9 +35,11 @@ require __DIR__ . '/../app/includes/header.php';
                 <a class="secondary" href="/local-batteries.php">Local batteries</a>
             <?php else: ?>
                 <h2>Network directory</h2>
-                <p>Review the public map, approve new shops and set the network swap charge.</p>
+                <p>Review the public map, approve new shops, manage the catalog and set the network swap charge.</p>
                 <a class="secondary" href="/admin-shops.php">Verify shops</a>
                 <a class="secondary" href="/swap-rates.php">Swap charge</a>
+                <a class="secondary" href="/admin-catalog.php">Brands and bike models</a>
+                <a class="secondary" href="/admin-batteries.php">Battery catalog</a>
             <?php endif; ?>
             <?php if ($role !== 'shop_operator'): ?>
                 <a class="primary" href="/">Open shop map</a>

@@ -1,0 +1,15 @@
+/* #11 history, #22 shop reports and #26 platform reports. */
+.ops .report-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 16px 0; padding: 0; }
+.ops .report-tiles > div { background: white; border: 1px solid #d9e1e8; border-radius: 4px; padding: 12px 14px; }
+.ops .report-tiles dt { font-size: 13px; color: #4c5d6d; font-weight: bold; }
+.ops .report-tiles dd { margin: 4px 0 0; font-size: 21px; font-weight: bold; color: #17324d; }
+.ops .report-tiles dd small { display: block; font-size: 13px; font-weight: normal; color: #4c5d6d; }
+.ops .report-range { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.ops .report-range label { margin: 0; }
+.ops .report-range input { min-height: 38px; }
+.ops .report-presets { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
+.ops .report-presets a { padding: 7px 12px; }
+.ops .report-jump { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; }
+.ops .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 18px; }
+.ops .data-table tfoot th, .ops .data-table tfoot td { font-weight: bold; border-top: 2px solid #c9d4de; }
+.ops .report-presets a.primary { color: white; }

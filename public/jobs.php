@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../app/auth.php';
 $operatorId = requireLogin('shop_operator');
 require_once __DIR__ . '/../app/queries/jobs.php';
+require_once __DIR__ . '/../app/queries/bookings.php';
 
 function jobText(string $field, int $limit, bool $required, string $label): ?string
 {
@@ -55,6 +56,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             updateRepair($operatorId, $jobId, jobText('work_notes', 4000, false, 'work notes'), jobCost(), $action === 'complete');
             flash('success', $action === 'complete' ? "Job #$jobId completed." : "Job #$jobId saved.");
+        } elseif ($action === 'start_booking' || $action === 'cancel_booking') {
+            $jobId = positiveId(postValue('activity_id'));
+            if ($jobId === null) {
+                throw new InvalidArgumentException('That booking does not belong to your shop.');
+            }
+            $start = $action === 'start_booking';
+            $plate = shopBookingAction($operatorId, $jobId, $start ? 'start' : 'cancel');
+            flash('success', $start ? "Booking #$jobId for $plate started. It is now an open job." : "Booking #$jobId for $plate cancelled.");
         } else {
             throw new InvalidArgumentException('Choose an action.');
         }
@@ -143,7 +152,7 @@ require __DIR__ . '/../app/includes/header.php';
                                 <span><?= h($job['brand_name'] . ' · ' . $job['model_name']) ?></span>
                                 <span class="status <?= $job['job_status'] === 'open' ? 'on' : 'none' ?>"><?= h(ucfirst($job['job_status'])) ?></span>
                             </div>
-                            <p class="work-meta">Job #<?= $jobId ?> · Opened <?= h(showTime($job['created_at'])) ?><?= $job['appointment_at'] ? ' · Appointment ' . h(showTime($job['appointment_at'])) : '' ?></p>
+                            <p class="work-meta">Job #<?= $jobId ?> · <?= $job['job_status'] === 'booked' ? 'Booked' : 'Opened' ?> <?= h(showTime($job['created_at'])) ?><?= $job['appointment_at'] ? ' · Appointment ' . h(showTime($job['appointment_at'])) : '' ?></p>
                             <p><strong>Problem:</strong> <?= nl2br(h($job['problem_description'])) ?></p>
                             <?php if ($job['job_status'] === 'open'): ?>
                                 <form method="post" class="field-row">
@@ -157,7 +166,13 @@ require __DIR__ . '/../app/includes/header.php';
                                     </div>
                                 </form>
                             <?php else: ?>
-                                <p>Customer bookings are managed by the booking feature.</p>
+                                <p>Booked by customer <?= h($job['customer_phone'] ?? '') ?>. Start the job when the bike arrives.</p>
+                                <form method="post" class="button-row">
+                                    <?= csrfField() ?><?= formOnceField() ?>
+                                    <input type="hidden" name="activity_id" value="<?= $jobId ?>">
+                                    <button class="primary" type="submit" name="action" value="start_booking">Start job</button>
+                                    <button class="secondary" type="submit" name="action" value="cancel_booking" data-confirm="Cancel this customer's booking?">Cancel booking</button>
+                                </form>
                             <?php endif; ?>
                         </li>
                     <?php endforeach; ?>

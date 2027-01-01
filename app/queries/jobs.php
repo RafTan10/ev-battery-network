@@ -129,7 +129,7 @@ function updateRepair(int $operatorId, int $activityId, ?string $notes, ?string 
             throw new InvalidArgumentException('That job does not belong to your shop.');
         }
         if ($job['job_status'] !== 'open') {
-            throw new InvalidArgumentException('Only open walk-in jobs can be changed. This job is ' . $job['job_status'] . '.');
+            throw new InvalidArgumentException('Only open jobs can be changed. This job is ' . $job['job_status'] . '.');
         }
         if ($complete && $cost === null) {
             throw new InvalidArgumentException('Enter the final cost before completing the job.');
@@ -148,19 +148,22 @@ function updateRepair(int $operatorId, int $activityId, ?string $notes, ?string 
 }
 
 // Current work first (open, then booked), then the most recent finished jobs.
-// Booked and cancelled rows from future customer bookings are shown read-only.
+// Booked rows are #10 customer bookings, soonest appointment first.
 function shopJobs(int $shopId, bool $finished, int $limit = 30): array
 {
     $statuses = $finished ? "'completed', 'cancelled'" : "'open', 'booked'";
     $stmt = db()->prepare("SELECT j.activity_id, j.job_status, j.problem_description, j.work_notes, j.cost,
-                                  j.appointment_at, a.created_at, b.plate_number, m.model_name, br.brand_name
+                                  j.appointment_at, a.created_at, a.customer_id, u.phone_number AS customer_phone,
+                                  b.plate_number, m.model_name, br.brand_name
                            FROM service_job j
                            JOIN activity a ON a.activity_id = j.activity_id
                            JOIN bike b ON b.bike_id = j.bike_id
                            JOIN bike_model m ON m.bike_model_id = b.bike_model_id
                            JOIN brand br ON br.brand_id = m.brand_id
+                           LEFT JOIN user_account u ON u.user_id = a.customer_id
                            WHERE a.handling_shop_id = ? AND j.job_status IN ($statuses)
-                           ORDER BY j.job_status = 'booked', a.created_at DESC, j.activity_id DESC
+                           ORDER BY j.job_status = 'booked', CASE WHEN j.job_status = 'booked' THEN j.appointment_at END,
+                                    a.created_at DESC, j.activity_id DESC
                            LIMIT ?");
     $stmt->bind_param('ii', $shopId, $limit);
     $stmt->execute();

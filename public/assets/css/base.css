@@ -133,19 +133,6 @@ main { flex: 1; }
 }
 .map-preview svg { color: var(--blue); }
 
-dialog {
-    width: min(420px, 90%);
-    padding: 26px;
-    border: 0;
-    border-radius: 4px;
-    color: var(--ink);
-    box-shadow: 0 6px 26px #142c4659;
-}
-dialog::backdrop { background: #11273f69; }
-dialog p { margin-top: 12px; }
-dialog form { margin-top: 18px; text-align: right; }
-dialog button { border: 0; background: var(--blue); color: white; padding: 7px 21px; border-radius: 3px; }
-
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
     .site-header, .site-footer { padding: 0 16px; }
     .site-header nav { min-height: 55px; font-size: 14px; }

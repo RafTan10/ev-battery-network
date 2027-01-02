@@ -18,7 +18,6 @@
     <?php foreach ($pageStyles ?? [] as $style): ?>
         <link rel="stylesheet" href="<?= htmlspecialchars($style, ENT_QUOTES, 'UTF-8') ?>">
     <?php endforeach; ?>
-    <script defer src="/assets/js/base.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -35,12 +34,6 @@
             Shop map
         </a>
         <a href="/batteries.php" <?= ($activePage ?? '') === 'batteries' ? 'aria-current="page"' : '' ?>>Batteries</a>
-        <button type="button" id="about-button" aria-haspopup="dialog" aria-controls="about">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>
-            </svg>
-            About
-        </button>
         <?php if (isset($_SESSION['user_id'])): ?>
             <a href="/dashboard.php" <?= ($activePage ?? '') === 'dashboard' ? 'aria-current="page"' : '' ?>>Dashboard</a>
             <form method="post" action="/logout.php"><?= csrfField() ?><button>Log out</button></form>
